@@ -3,6 +3,18 @@
 > **Requires [AndroidHarness](https://github.com/Sanuu7/AndroidHarness) by Sanu to run.**
 > AndroidHarness is the native Android app that provides the Linux toolchain, Shizuku integration, and execution environment REA Android V6 needs. Install it from the Play Store or build from source: https://github.com/Sanuu7/AndroidHarness
 
+---
+
+## ⬇️ Download
+
+**[Download from GitHub Releases](https://github.com/augenthere/Rea-Android-V6/releases)**
+
+1. Download the latest release zip from the releases page
+2. Extract it to any folder on your device
+3. Follow the [Installation](#installation) steps below
+
+> **Note:** The zip is ~1.1 GB. Make sure you have at least 3 GB free space before extracting.
+
 > **Reverse Engineer Anything — Android Edition**
 > The most complete APK reverse engineering toolkit for Android devices.
 > Fully offline — no downloads required after initial setup.
