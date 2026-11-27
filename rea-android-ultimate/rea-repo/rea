@@ -1,0 +1,23 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Android Ultimate — APK-aware wrapper
+# Routes `analyze <apk>` to `inspect-android-package` since the compiled
+# `analyze` command only supports Ghidra/Hopper/IDA/Kuna (all reject APKs).
+# All other commands pass through unchanged.
+
+set -e
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REA_MJS="$SCRIPT_DIR/scripts/rea.mjs"
+
+# Detect APK targets and route to inspect-android-package
+if [[ "$1" == "analyze" ]]; then
+  shift
+  target="${1:-}"
+  if [[ "$target" == *.apk ]]; then
+    echo " Routing APK target to inspect-android-package..." >&2
+    exec node "$REA_MJS" inspect-android-package "$@"
+  fi
+  # restore the consumed "analyze" argument for pass-through
+  set -- analyze "$@"
+fi
+
+exec node "$REA_MJS" "$@"

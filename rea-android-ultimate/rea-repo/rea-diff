@@ -1,0 +1,47 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Diff — Compare two APKs
+# Usage: rea-diff <apk1> <apk2>
+
+set -e
+APK1="$1"; APK2="$2"
+TMPDIR="${TMPDIR:-/tmp}"
+OUT1="$TMPDIR/rea-diff-1-$$"; OUT2="$TMPDIR/rea-diff-2-$$"
+mkdir -p "$OUT1" "$OUT2"
+
+echo "=== APK Diff: $(basename "$APK1") vs $(basename "$APK2") ==="
+echo ""
+
+# Get package info for both
+python3 -c "
+import json,subprocess,sys
+def info(apk):
+    r = subprocess.run(['node','scripts/rea.mjs','inspect-android-package',apk,'--format','json'], capture_output=True, text=True, cwd='$PWD')
+    d = json.loads(r.stdout).get('data',{}).get('normalized_result',{})
+    return d
+a = info('$APK1')
+b = info('$APK2')
+print('=== METADATA ===')
+print(f'  Package:  {a.get(\"package_name\",\"?\")} vs {b.get(\"package_name\",\"?\")}')
+print(f'  Version:  {a.get(\"version_name\",\"?\")} vs {b.get(\"version_name\",\"?\")}')
+print(f'  SDK:      min={a.get(\"min_sdk\",\"?\")} target={a.get(\"target_sdk\",\"?\")} vs min={b.get(\"min_sdk\",\"?\")} target={b.get(\"target_sdk\",\"?\")}')
+print(f'  Classes:  {a.get(\"class_count\",\"?\")} vs {b.get(\"class_count\",\"?\")} (delta: {b.get(\"class_count\",0)-a.get(\"class_count\",0)})')
+print(f'  Resources: {a.get(\"resource_count\",\"?\")} vs {b.get(\"resource_count\",\"?\")} (delta: {b.get(\"resource_count\",0)-a.get(\"resource_count\",0)})')
+print(f'  Perms:    {len(a.get(\"permissions\",[]))} vs {len(b.get(\"permissions\",[]))}')
+"
+echo ""
+echo "=== Permissions Diff ==="
+python3 -c "
+import json,subprocess
+def perms(apk):
+    r = subprocess.run(['node','scripts/rea.mjs','inspect-android-package',apk,'--format','json'], capture_output=True, text=True, cwd='$PWD')
+    return set(json.loads(r.stdout).get('data',{}).get('normalized_result',{}).get('permissions',[]))
+a = perms('$APK1'); b = perms('$APK2')
+added = b - a; removed = a - b
+if added: print('  ADDED:'); [print(f'    + {p}') for p in sorted(added)]
+if removed: print('  REMOVED:'); [print(f'    - {p}') for p in sorted(removed)]
+if not added and not removed: print('  No permission changes')
+"
+echo ""
+echo "=== Class Count Delta ==="
+echo "  (Full class diff requires running search-android-classes on both)"
+rm -rf "$OUT1" "$OUT2"

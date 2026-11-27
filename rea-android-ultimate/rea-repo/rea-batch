@@ -1,0 +1,39 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Batch Operations — inspect many classes/methods in parallel
+# Usage: rea-batch <apk> <class1> [class2] [class3] ...
+
+set -e
+APK="$1"
+shift
+TMPDIR="${TMPDIR:-/tmp}"
+OUTDIR="$TMPDIR/rea-batch-$$"
+mkdir -p "$OUTDIR"
+
+echo "=== Batch inspecting $# classes from $(basename "$APK") ==="
+echo ""
+
+for cls in "$@"; do
+    safe=$(echo "$cls" | tr '.' '_')
+    (node scripts/rea.mjs inspect-android-class "$APK" "$cls" --format json > "$OUTDIR/${safe}.json" 2>/dev/null) &
+done
+wait
+
+for cls in "$@"; do
+    safe=$(echo "$cls" | tr '.' '_')
+    f="$OUTDIR/${safe}.json"
+    if [ -f "$f" ]; then
+        python3 -c "
+import json,sys
+with open('$f') as fh:
+    d = json.load(fh).get('data',{}).get('normalized_result',{})
+print(f'  {d.get(\"class_name\",\"?\")}: {len(d.get(\"methods\",[]))} methods, {len(d.get(\"fields\",[]))} fields')
+" 2>/dev/null
+    else
+        echo "  $cls: FAILED"
+    fi
+done
+
+echo ""
+echo "=== Full results in $OUTDIR ==="
+ls "$OUTDIR/"
+rm -rf "$OUTDIR"

@@ -1,0 +1,44 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA API Surface Mapper — list all public APIs in an APK
+# Usage: rea-api <apk> [package_filter]
+
+set -e
+APK="$1"
+FILTER="${2:-}"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-api-$$"
+mkdir -p "$TMP"
+
+echo "=== API Surface Map ==="
+echo "APK: $(basename "$APK")"
+echo "Filter: ${FILTER:-all}"
+echo ""
+
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs search-android-classes "$APK" "$FILTER" --format json > "$TMP/classes.json" 2>/dev/null
+
+python3 - "$TMP" "$APK" << 'PYEOF'
+import json, sys, subprocess
+tmp = sys.argv[1]
+apk = sys.argv[2]
+d = json.load(open(f'{tmp}/classes.json'))
+classes = d.get('normalized_result',{}).get('matches',[])
+
+print(f"Found {len(classes)} classes matching filter")
+print("")
+
+# Group by package
+packages = {}
+for c in classes:
+    name = c if isinstance(c, str) else c.get('name','')
+    pkg = '.'.join(name.split('.')[:-1]) if '.' in name else ''
+    packages.setdefault(pkg, []).append(name)
+
+for pkg in sorted(packages.keys()):
+    print(f"  {pkg}/ ({len(packages[pkg])} classes)")
+    for cls in sorted(packages[pkg])[:10]:
+        print(f"    - {cls.split('.')[-1]}")
+    if len(packages[pkg]) > 10:
+        print(f"    ... and {len(packages[pkg])-10} more")
+PYEOF
+
+rm -rf "$TMP"

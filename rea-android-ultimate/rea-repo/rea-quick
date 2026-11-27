@@ -1,0 +1,124 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Quick Commands — shortcuts for the most-used operations
+# Usage: rea-quick <command> [args...]
+
+set -e
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REAL="node $SCRIPT_DIR/scripts/rea.mjs"
+
+case "${1:-}" in
+  class)
+    shift
+    exec $REAL inspect-android-class "${@:2}" "$1"
+    ;;
+  method)
+    shift
+    exec $REAL inspect-android-method "${@:3}" "$1" "$2"
+    ;;
+  decode)
+    shift
+    exec $REAL decode-android-resources "$@"
+    ;;
+  search)
+    shift
+    exec $REAL search-android-classes "$@"
+    ;;
+  package)
+    shift
+    exec $REAL inspect-android-package "$@"
+    ;;
+  diff)
+    shift
+    APK1="$1"; APK2="$2"
+    echo "=== APK1: $(basename "$APK1") ==="
+    $REAL inspect-android-package "$APK1" --format toon 2>/dev/null | head -20
+    echo ""
+    echo "=== APK2: $(basename "$APK2") ==="
+    $REAL inspect-android-package "$APK2" --format toon 2>/dev/null | head -20
+    echo ""
+    echo "=== Class count diff ==="
+    C1=$($REAL inspect-android-package "$APK1" --format json 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('data',{}).get('normalized_result',{}).get('class_count','?'))" 2>/dev/null)
+    C2=$($REAL inspect-android-package "$APK2" --format json 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('data',{}).get('normalized_result',{}).get('class_count','?'))" 2>/dev/null)
+    echo "  APK1: $C1 classes"
+    echo "  APK2: $C2 classes"
+    echo "  Delta: $((C2 - C1)) classes"
+    ;;
+  apkinfo)
+    shift
+    APK="$1"
+    echo "=== APK Info: $(basename "$APK") ==="
+    $REAL inspect-android-package "$APK" --format json 2>/dev/null | python3 -c "
+import json,sys
+d = json.load(sys.stdin).get('normalized_result',{})
+print(f'  Package: {d.get(\"package_name\",\"?\")}')
+print(f'  Version: {d.get(\"version_name\",\"?\")} (code {d.get(\"version_code\",\"?\")})')
+print(f'  SDK: min={d.get(\"min_sdk\",\"?\")} target={d.get(\"target_sdk\",\"?\")}')
+print(f'  Classes: {d.get(\"class_count\",\"?\")}')
+print(f'  Resources: {d.get(\"resource_count\",\"?\")}')
+print(f'  Permissions: {len(d.get(\"permissions\",[]))}')
+for p in d.get('permissions',[]):
+    print(f'    - {p}')
+"
+    ;;
+  batch)
+    shift
+    APK="$1"
+    shift
+    echo "=== Batch class inspection ==="
+    for cls in "$@"; do
+        echo "--- $cls ---"
+        $REAL inspect-android-class "$APK" "$cls" --format toon 2>/dev/null | head -15
+        echo ""
+    done
+    ;;
+  scan)
+    shift
+    APK="$1"
+    echo "=== Vulnerability Scan ==="
+    echo "Checking exported components..."
+    $REAL inspect-android-package "$APK" --format json 2>/dev/null | python3 -c "
+import json,sys
+d = json.load(sys.stdin).get('data',{}).get('normalized_result',{})
+manifest_text = d.get('manifest',{}).get('text','')
+import re
+# Check for exported components without permission
+exported = re.findall(r'android:exported=\"true\"[^>]*android:name=\"([^\"]+)\"', manifest_text)
+for e in exported:
+    print(f'  EXPORTED: {e}')
+# Check for dangerous permissions
+perms = d.get('permissions',[])
+dangerous = [p for p in perms if any(k in p.lower() for k in ['location','camera','contacts','sms','storage','microphone'])]
+if dangerous:
+    print(f'  DANGEROUS PERM: {len(dangerous)} found')
+    for p in dangerous:
+        print(f'    - {p}')
+# Check for network usage
+if any('INTERNET' in p for p in perms):
+    print('  NETWORK: Internet permission present')
+# Check for native libs
+native = re.findall(r'<uses-native-library android:name=\"([^\"]+)\"', manifest_text)
+if native:
+    print(f'  NATIVE LIBS: {len(native)}')
+    for n in native:
+        print(f'    - {n}')
+print(f'  TOTAL CLASSES: {d.get(\"class_count\",\"?\")}')
+"
+    ;;
+  *)
+    echo "REA Quick Commands"
+    echo ""
+    echo "Usage: rea-quick <command> [args]"
+    echo ""
+    echo "Commands:"
+    echo "  class <apk> <ClassName>       Inspect a class"
+    echo "  method <apk> <Class> <method> Decompile a method"
+    echo "  decode <apk>                  Decode APK resources"
+    echo "  search <apk> <query>          Search classes"
+    echo "  package <apk>                 Inspect APK package"
+    echo "  diff <apk1> <apk2>            Compare two APKs"
+    echo "  apkinfo <apk>                 Quick APK summary"
+    echo "  batch <apk> <class1> <class2> Inspect multiple classes"
+    echo "  scan <apk>                    Vulnerability scan"
+    exit 1
+    ;;
+esac

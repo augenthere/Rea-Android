@@ -1,0 +1,162 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Hardening Checker — check for anti-tampering, root detection, etc.
+# Usage: rea-hardening <apk>
+
+set -e
+APK="$1"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-hardening-$$"
+mkdir -p "$TMP"
+
+echo "=== APK Hardening Checker ==="
+echo "APK: $(basename "$APK")"
+echo ""
+
+# 1. Check for root detection
+echo "[1/8] Root detection patterns..."
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs decode-android-resources "$APK" --format json > "$TMP/res.json" 2>/dev/null
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+strings = nr.get('strings', [])
+root_patterns = ['root', 'su', 'superuser', 'magisk', 'busybox', 'xposed', 'frida', 'substrate']
+found = []
+for s in strings:
+    val = s.get('value','').lower()
+    name = s.get('name','').lower()
+    for pat in root_patterns:
+        if pat in val or pat in name:
+            found.append((s.get('name',''), s.get('value','')[:60]))
+            break
+print(f"  Root detection strings: {len(found)}")
+for n,v in found[:10]:
+    print(f"    - {n}: {v}")
+PYEOF
+
+# 2. Check for SSL pinning
+echo ""
+echo "[2/8] SSL pinning / certificate pinning..."
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+strings = nr.get('strings', [])
+pin_patterns = ['certificate', 'pinning', 'ssl', 'tls', 'trust', 'keychain', 'network_security']
+found = []
+for s in strings:
+    val = s.get('value','').lower()
+    name = s.get('name','').lower()
+    for pat in pin_patterns:
+        if pat in val or pat in name:
+            found.append((s.get('name',''), s.get('value','')[:60]))
+            break
+print(f"  SSL/Cert related strings: {len(found)}")
+for n,v in found[:10]:
+    print(f"    - {n}: {v}")
+PYEOF
+
+# 3. Check for anti-debug
+echo ""
+echo "[3/8] Anti-debug patterns..."
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+strings = nr.get('strings', [])
+debug_patterns = ['debug', 'debugger', 'ptrace', 'tracerpid', 'isDebuggerConnected']
+found = []
+for s in strings:
+    val = s.get('value','').lower()
+    name = s.get('name','').lower()
+    for pat in debug_patterns:
+        if pat in val or pat in name:
+            found.append((s.get('name',''), s.get('value','')[:60]))
+            break
+print(f"  Anti-debug strings: {len(found)}")
+for n,v in found[:10]:
+    print(f"    - {n}: {v}")
+PYEOF
+
+# 4. Check for emulator detection
+echo ""
+echo "[4/8] Emulator detection..."
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+strings = nr.get('strings', [])
+emu_patterns = ['emulator', 'genymotion', 'bluestacks', 'qemu', 'goldfish', 'ranchu', 'sdk_gphone']
+found = []
+for s in strings:
+    val = s.get('value','').lower()
+    name = s.get('name','').lower()
+    for pat in emu_patterns:
+        if pat in val or pat in name:
+            found.append((s.get('name',''), s.get('value','')[:60]))
+            break
+print(f"  Emulator detection strings: {len(found)}")
+for n,v in found[:10]:
+    print(f"    - {n}: {v}")
+PYEOF
+
+# 5. Check for tampering detection
+echo ""
+echo "[5/8] Tampering detection..."
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+strings = nr.get('strings', [])
+tamper_patterns = ['tamper', 'signature', 'checksum', 'hash', 'verify', 'integrity']
+found = []
+for s in strings:
+    val = s.get('value','').lower()
+    name = s.get('name','').lower()
+    for pat in tamper_patterns:
+        if pat in val or pat in name:
+            found.append((s.get('name',''), s.get('value','')[:60]))
+            break
+print(f"  Tampering-related strings: {len(found)}")
+for n,v in found[:10]:
+    print(f"    - {n}: {v}")
+PYEOF
+
+# 6. Check manifest for security issues
+echo ""
+echo "[6/8] Manifest security issues..."
+python3 - "$TMP" << 'PYEOF'
+import json, sys, re
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+manifest = nr.get('manifest','')
+issues = []
+if 'android:debuggable="true"' in manifest:
+    issues.append("DEBUGGABLE: App is debuggable")
+if 'android:allowBackup="true"' in manifest:
+    issues.append("BACKUP: allowBackup is true")
+if 'android:usesCleartextTraffic="true"' in manifest:
+    issues.append("CLEARTEXT: Cleartext traffic allowed")
+# Check for exported components without permission
+exported = re.findall(r'android:exported="true"', manifest)
+issues.append(f"EXPORTED: {len(exported)} exported components")
+print(f"  Issues found: {len(issues)}")
+for i in issues:
+    print(f"    - {i}")
+PYEOF
+
+# 7. Check for obfuscation
+echo ""
+echo "[7/8] Obfuscation check..."
+cd /data/local/tmp/androidharness-scratch/rea_full_extract/rea-repo && ./rea-obfusc "$APK" 2>/dev/null | tail -3
+
+# 8. Summary
+echo ""
+echo "[8/8] Hardening check complete."
+rm -rf "$TMP"

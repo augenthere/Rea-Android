@@ -1,0 +1,38 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Class Dependency Mapper — show what a class depends on
+# Usage: rea-deps <apk> <ClassName>
+
+set -e
+APK="$1"
+CLASS="$2"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-deps-$$"
+mkdir -p "$TMP"
+
+echo "=== Class Dependency Map ==="
+echo "APK: $(basename "$APK")"
+echo "Class: $CLASS"
+echo ""
+
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs inspect-android-class "$APK" "$CLASS" --format json > "$TMP/cls.json" 2>/dev/null
+
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+d = json.load(open(f'{tmp}/cls.json'))
+nr = d.get('normalized_result', {})
+print(f"Class: {nr.get('class_name','?')}")
+print(f"Fields: {len(nr.get('fields',[]))}")
+print(f"Methods: {len(nr.get('methods',[]))}")
+print("")
+print("Fields:")
+for f in nr.get('fields',[]):
+    print(f"  - {f.get('type','?')} {f.get('name','?')}")
+print("")
+print("Methods:")
+for m in nr.get('methods',[]):
+    sig = m.get('signature', m.get('name','?'))
+    print(f"  - {sig}")
+PYEOF
+
+rm -rf "$TMP"

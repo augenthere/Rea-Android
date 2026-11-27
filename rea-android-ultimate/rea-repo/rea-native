@@ -1,0 +1,45 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Native Library Analyzer — extract and analyze .so files with rizin
+# Usage: rea-native <apk> [output_dir]
+
+set -e
+APK="$1"
+OUTDIR="${2:-/tmp/rea-native-$$}"
+mkdir -p "$OUTDIR"
+
+echo "=== Native Library Analyzer ==="
+echo "APK: $(basename "$APK")"
+echo "Output: $OUTDIR"
+echo ""
+
+# Extract .so files
+echo "[1/3] Extracting native libraries..."
+cd "$OUTDIR"
+unzip -o "$APK" "*.so" > /dev/null 2>&1 || true
+SO_COUNT=$(find . -name "*.so" | wc -l)
+echo "  Found $SO_COUNT native libraries"
+find . -name "*.so" | while read so; do
+    echo "  - $so ($(stat -c%s "$so") bytes)"
+done
+echo ""
+
+# Analyze with rizin
+echo "[2/3] Analyzing with rizin..."
+find . -name "*.so" | while read so; do
+    echo "  === $(basename "$so") ==="
+    rizin -q -c "iI" "$so" 2>/dev/null | head -5 || echo "    (rizin analysis failed)"
+    echo ""
+done
+
+# Check JNI methods
+echo "[3/3] Checking JNI method registrations..."
+find . -name "*.so" | while read so; do
+    JNI=$(rizin -q -c "iz~Java_" "$so" 2>/dev/null | head -10)
+    if [ -n "$JNI" ]; then
+        echo "  $(basename "$so"):"
+        echo "$JNI" | while read line; do echo "    $line"; done
+    fi
+done
+
+echo ""
+echo "Analysis complete. Files in $OUTDIR"

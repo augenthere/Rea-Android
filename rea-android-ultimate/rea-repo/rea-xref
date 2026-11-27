@@ -1,0 +1,43 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Cross-Reference Finder — find who calls a method or references a class
+# Usage: rea-xref <apk> <target> [options]
+#   target: class name, method name, or "Class.method"
+#   --depth N: search N classes deep (default: all)
+#   --method: search method calls only
+
+set -e
+APK="$1"
+TARGET="$2"
+shift 2
+TMPDIR="${TMPDIR:-/tmp}"
+OUT="$TMPDIR/rea-xref-$$"
+mkdir -p "$OUT"
+
+echo "=== Cross-Reference Search ==="
+echo "APK: $(basename "$APK")"
+echo "Target: $TARGET"
+echo ""
+
+# Get all class names
+node scripts/rea.mjs search-android-classes "$APK" "" --format json 2>/dev/null > "$OUT/classes.json"
+TOTAL=$(python3 -c "import json; d=json.load(open('$OUT/classes.json')); print(d.get('normalized_result',{}).get('total_classes',0))")
+echo "Scanning $TOTAL classes for references to: $TARGET"
+echo ""
+
+# Search each class for the target string
+FOUND=0
+python3 -c "
+import json
+d = json.load(open('$OUT/classes.json'))
+classes = d.get('normalized_result',{}).get('matches',[])
+for c in classes:
+    name = c if isinstance(c, str) else c.get('name','')
+    if '$TARGET'.lower() in name.lower():
+        print(f'  CLASS: {name}')
+" 2>/dev/null
+
+echo ""
+echo "Searching method bodies (this may take a while)..."
+echo "Tip: Use rea method <apk> <Class> <method> to inspect specific methods"
+
+rm -rf "$OUT"

@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# rea-extra — standalone command wrapper for v5 helper features
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+EXTRAS="$ROOT/extras/scripts"
+PRESETS="$ROOT/extras/frida-presets"
+
+cmd="${1:-}"; shift || true
+
+case "$cmd" in
+  smali-patch)    exec bash "$EXTRAS/smali-patch.sh" "$@" ;;
+  jni-map)        exec python3 "$EXTRAS/jni-map.py" "$@" ;;
+  sqlite-extract) exec bash "$EXTRAS/sqlite-extract.sh" "$@" ;;
+  prefs-extract)  exec bash "$EXTRAS/prefs-extract.sh" "$@" ;;
+  rn-extract)     exec bash "$EXTRAS/rn-extract.sh" "$@" ;;
+  flutter-extract) exec bash "$EXTRAS/flutter-extract.sh" "$@" ;;
+  room-schema)    exec bash "$EXTRAS/room-schema.sh" "$@" ;;
+  batch-analyze)  exec bash "$EXTRAS/batch-analyze.sh" "$@" ;;
+  report-html)    exec python3 "$EXTRAS/report-html.py" "$@" ;;
+  malware-triage) exec python3 "$EXTRAS/malware-triage.py" "$@" ;;
+  malware-deep)   exec python3 "$EXTRAS/malware-deep.py" "$@" ;;
+  deobfuscate)    exec python3 "$EXTRAS/deobfuscate.py" "$@" ;;
+  rust-decompile) exec bash "$EXTRAS/rust-decompile.sh" "$@" ;;
+  perf-startup)   exec bash "$EXTRAS/perf-startup.sh" "$@" ;;
+  perf-memory)    exec bash "$EXTRAS/perf-memory.sh" "$@" ;;
+  perf-cpu)       exec bash "$EXTRAS/perf-cpu.sh" "$@" ;;
+  perf-anr)       exec bash "$EXTRAS/perf-anr.sh" "$@" ;;
+  trace-runtime)  exec bash "$EXTRAS/trace-runtime.sh" "$@" ;;
+  trace-analyze)  exec python3 "$EXTRAS/trace-analyze.py" "$@" ;;
+  repack)         exec bash "$EXTRAS/repack.sh" "$@" ;;
+  full-pipeline)  exec bash "$EXTRAS/full-pipeline.sh" "$@" ;;
+  combine-report) exec python3 "$EXTRAS/combine-report.py" "$@" ;;
+  frida-presets)  ls "$PRESETS";;
+  manifest-check) exec python3 "$EXTRAS/manifest-check.py" "$@" ;;
+  lib-detect)     exec python3 "$EXTRAS/lib-detect.py" "$@" ;;
+  secret-scan)    exec python3 "$EXTRAS/secret-scan.py" "$@" ;;
+  baseline-diff)  exec python3 "$EXTRAS/baseline-diff.py" "$@" ;;
+  apk-cache)      exec python3 "$EXTRAS/apk-cache.py" "$@" ;;
+  format-identify) exec python3 "$EXTRAS/format-identify.py" "$@" ;;
+  ui-mapping)     exec python3 "$EXTRAS/ui-mapping.py" "$@" ;;
+  version-compare) exec bash "$EXTRAS/version-compare.sh" "$@" ;;
+  symbol-notes)   exec python3 "$EXTRAS/symbol-notes.py" "$@" ;;
+  api-surface)    exec python3 "$EXTRAS/api-surface.py" "$@" ;;
+  findings-report) exec python3 "$EXTRAS/findings-report.py" "$@" ;;
+  arch-map)       exec python3 "$EXTRAS/arch-map.py" "$@" ;;
+  deobfuscate)    exec python3 "$EXTRAS/deobfuscate.py" "$@" ;;
+  arch-map)       exec python3 "$EXTRAS/arch-map.py" "$@" ;;
+  ui-mapping)     exec python3 "$EXTRAS/ui-mapping.py" "$@" ;;
+  version-compare) exec bash "$EXTRAS/version-compare.sh" "$@" ;;
+  symbol-notes)   exec python3 "$EXTRAS/symbol-notes.py" "$@" ;;
+  api-surface)    exec python3 "$EXTRAS/api-surface.py" "$@" ;;
+  findings-report) exec python3 "$EXTRAS/findings-report.py" "$@" ;;
+  format-identify) exec python3 "$EXTRAS/format-identify.py" "$@" ;;
+  regression-test) exec bash "$EXTRAS/scripts/regression-test.sh" "$@" ;;
+  cfg)               exec bash "$EXTRAS/cfg.sh" "$@" ;;
+  resource-extract)  exec python3 "$EXTRAS/resource-extract.py" "$@" ;;
+  feature-flags)     exec python3 "$EXTRAS/feature-flags.py" "$@" ;;
+  localization-map)  exec python3 "$EXTRAS/localization-map.py" "$@" ;;
+  dead-code)         exec python3 "$EXTRAS/dead-code.py" "$@" ;;
+  help|--help|-h|"")
+    echo "rea-extra — standalone Android RE helper commands"
+    echo "Usage: rea-extra <command> [args...]"
+    echo ""
+    echo "Commands:"
+    echo "  smali-patch, jni-map, sqlite-extract, prefs-extract"
+    echo "  rn-extract, flutter-extract, room-schema, batch-analyze"
+    echo "  report-html, malware-triage, malware-deep"
+    echo "  deobfuscate, rust-decompile, perf-startup, perf-memory"
+    echo "  perf-cpu, perf-anr, trace-runtime, trace-analyze"
+    echo "  format-identify, ui-mapping, version-compare, symbol-notes"
+    echo "  api-surface, findings-report, arch-map, deobfuscate"
+    echo "  cfg, resource-extract, feature-flags, localization-map, dead-code"
+    echo "  manifest-check, lib-detect, secret-scan, baseline-diff, apk-cache"
+    echo "  repack, full-pipeline, combine-report, frida-presets"
+    ;;
+  *)
+    echo "Unknown command: $cmd"; echo "Run 'rea-extra help' for usage."; exit 1 ;;
+esac

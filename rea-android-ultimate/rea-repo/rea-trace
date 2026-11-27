@@ -1,0 +1,34 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Method Call Tracer — trace all method calls in a class
+# Usage: rea-trace <apk> <ClassName>
+
+set -e
+APK="$1"
+CLASS="$2"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-trace-$$"
+mkdir -p "$TMP"
+
+echo "=== Method Call Tracer ==="
+echo "APK: $(basename "$APK")"
+echo "Class: $CLASS"
+echo ""
+
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs inspect-android-class "$APK" "$CLASS" --format json > "$TMP/cls.json" 2>/dev/null
+
+python3 - "$TMP" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+d = json.load(open(f'{tmp}/cls.json'))
+nr = d.get('normalized_result', {})
+print(f"Class: {nr.get('class_name','?')}")
+print(f"Fields: {len(nr.get('fields',[]))}")
+print(f"Methods: {len(nr.get('methods',[]))}")
+print("")
+print("Method signatures:")
+for m in nr.get('methods',[]):
+    sig = m.get('signature', m.get('name','?'))
+    print(f"  {sig}")
+PYEOF
+
+rm -rf "$TMP"

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Ghidra headless decompiler wrapper
+# Usage: bash bin/ghidra-decompile <binary> [output.txt]
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WS="$ROOT/.."
+exec bash "$WS/scripts/ghidra-decompile.sh" "$@"

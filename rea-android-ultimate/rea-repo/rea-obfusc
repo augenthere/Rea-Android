@@ -1,0 +1,51 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Obfuscation Detector — detect R8/ProGuard obfuscation patterns
+# Usage: rea-obfusc <apk>
+
+set -e
+APK="$1"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-obfusc-$$"
+mkdir -p "$TMP"
+
+echo "=== Obfuscation Detector ==="
+echo "APK: $(basename "$APK")"
+echo ""
+
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs search-android-classes "$APK" "" --format json > "$TMP/classes.json" 2>/dev/null
+
+python3 - "$TMP" << 'PYEOF'
+import json, sys, re
+tmp = sys.argv[1]
+d = json.load(open(f'{tmp}/classes.json'))
+nr = d.get('normalized_result', {})
+classes = nr.get('matches', [])
+total = nr.get('total_classes', 0)
+
+# Detect obfuscation patterns
+single_char = [c for c in classes if len(c.split('.')[-1]) <= 2]
+obfuscated_pkgs = set()
+for c in classes:
+    name = c if isinstance(c, str) else c.get('name','')
+    parts = name.split('.')
+    if len(parts) > 1 and len(parts[-1]) <= 2:
+        obfuscated_pkgs.add('.'.join(parts[:-1]))
+
+print(f"Total classes: {total}")
+print(f"Single-char class names: {len(single_char)} ({len(single_char)*100//total}%)")
+print(f"Obfuscated packages: {len(obfuscated_pkgs)}")
+print("")
+print("Top obfuscated packages:")
+for pkg in sorted(obfuscated_pkgs)[:20]:
+    count = sum(1 for c in classes if (c if isinstance(c,str) else c.get('name','')).startswith(pkg+'.'))
+    print(f"  {pkg}: {count} classes")
+print("")
+if len(single_char) > total * 0.3:
+    print("RESULT: Heavily obfuscated (likely R8/ProGuard)")
+elif len(single_char) > total * 0.1:
+    print("RESULT: Moderately obfuscated")
+else:
+    print("RESULT: Minimal or no obfuscation")
+PYEOF
+
+rm -rf "$TMP"

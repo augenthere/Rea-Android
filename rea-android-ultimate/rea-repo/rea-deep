@@ -1,0 +1,84 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Deep Analysis — full automated analysis pipeline in one command
+# Usage: rea-deep <apk> [output_dir]
+# Runs: decode → package → obfuscation → secrets → hardening → native → report
+# Output: comprehensive analysis in output_dir
+
+set -e
+APK="$1"
+OUTDIR="${2:-/tmp/rea-deep-$(date +%Y%m%d_%H%M%S)}"
+mkdir -p "$OUTDIR"
+
+echo "=========================================="
+echo "  REA Deep Analysis Pipeline"
+echo "  APK: $(basename "$APK")"
+echo "  Output: $OUTDIR"
+echo "=========================================="
+echo ""
+
+# 1. Package overview
+echo "[1/8] Package overview..."
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs inspect-android-package "$APK" --format json > "$OUTDIR/pkg.json" 2>/dev/null
+python3 -c "
+import json
+d = json.load(open('$OUTDIR/pkg.json'))
+nr = d.get('normalized_result', {})
+print(f'  Package: {nr.get(\"package_name\",\"?\")}')
+print(f'  Version: {nr.get(\"version_name\",\"?\")} (code {nr.get(\"version_code\",\"?\")})')
+print(f'  SDK: min={nr.get(\"min_sdk\",\"?\")} target={nr.get(\"target_sdk\",\"?\")}')
+print(f'  Classes: {nr.get(\"class_count\",\"?\")}')
+print(f'  Resources: {nr.get(\"resource_count\",\"?\")}')
+print(f'  Permissions: {len(nr.get(\"permissions\",[]))}')
+"
+
+# 2. Decode resources
+echo ""
+echo "[2/8] Decoding resources..."
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs decode-android-resources "$APK" --format json > "$OUTDIR/res.json" 2>/dev/null
+python3 -c "
+import json
+d = json.load(open('$OUTDIR/res.json'))
+nr = d.get('normalized_result', {})
+print(f'  Strings: {len(nr.get(\"strings\",[]))}')
+print(f'  Files: {nr.get(\"decoded_file_count\",\"?\")}')
+print(f'  Coverage: {nr.get(\"coverage\",\"?\")}')
+"
+
+# 3. Obfuscation detection
+echo ""
+echo "[3/8] Obfuscation detection..."
+./rea-obfusc "$APK" 2>/dev/null | tail -2
+
+# 4. Security scan
+echo ""
+echo "[4/8] Security scan..."
+./rea-scan "$APK" 2>/dev/null | tail -10
+
+# 5. Secret scan
+echo ""
+echo "[5/8] Secret scan..."
+./rea-secrets "$APK" 2>/dev/null | tail -5
+
+# 6. Hardening check
+echo ""
+echo "[6/8] Hardening check..."
+./rea-hardening "$APK" 2>/dev/null | tail -5
+
+# 7. Native library analysis
+echo ""
+echo "[7/8] Native library analysis..."
+./rea-native "$APK" "$OUTDIR/native" 2>/dev/null | head -10
+
+# 8. Generate report
+echo ""
+echo "[8/8] Generating report..."
+./rea-report "$APK" "$OUTDIR/report.md" 2>/dev/null
+
+echo ""
+echo "=========================================="
+echo "  Analysis complete!"
+echo "  Output: $OUTDIR"
+echo "  Report: $OUTDIR/report.md"
+echo "  Files:"
+ls -la "$OUTDIR" | grep -v "^d" | tail -10
+echo "=========================================="

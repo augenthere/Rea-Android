@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REA Workbench</title>
+<style>
+:root{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--border:#475569;
+  --text:#f1f5f9;--text2:#94a3b8;--accent:#3b82f6;--accent2:#8b5cf6;
+  --success:#22c55e;--danger:#ef4444;--warning:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+header{background:var(--surface);padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;}
+header h1{font-size:1.5rem;font-weight:600;}
+header .badge{background:var(--accent);color:#fff;padding:.25rem .75rem;border-radius:999px;font-size:.8rem;}
+main{display:flex;gap:1rem;padding:1rem;max-width:1400px;margin:0 auto;}
+.sidebar{width:280px;background:var(--surface);border-radius:8px;padding:1rem;overflow-y:auto;max-height:calc(100vh - 80px);}
+.content{flex:1;display:flex;flex-direction:column;gap:1rem;}
+.card{background:var(--surface);border-radius:8px;padding:1rem;}
+h2{font-size:1rem;font-weight:600;margin-bottom:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;}
+label{display:block;font-size:.85rem;color:var(--text2);margin-bottom:.25rem;}
+input,select,textarea{width:100%;padding:.6rem .75rem;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:.9rem;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;}
+button{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:.6rem .75rem;margin:.2rem 0;cursor:pointer;border-radius:6px;width:100%;text-align:left;font-size:.9rem;min-height:44px;transition:background .15s;}
+button:hover{background:var(--accent);border-color:var(--accent);}
+button.primary{background:var(--accent);border-color:var(--accent);}
+button.primary:hover{background:#2563eb;}
+button.danger{background:var(--danger);border-color:var(--danger);}
+button:disabled{opacity:.5;cursor:not-allowed;}
+.tool-group{margin-bottom:1rem;}
+.tool-group h3{font-size:.75rem;color:var(--text2);margin:.5rem 0 .25rem;text-transform:uppercase;}
+.output-tabs{display:flex;gap:.5rem;margin-bottom:.5rem;}
+.output-tabs button{width:auto;padding:.4rem .8rem;min-height:36px;}
+.output-tabs button.active{background:var(--accent);}
+textarea{height:400px;font-family:'SF Mono',Consolas,monospace;font-size:.85rem;resize:vertical;}
+.status{display:flex;align-items:center;gap:.5rem;font-size:.85rem;}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);}
+.status .dot.ok{background:var(--success);}
+@media(max-width:768px){
+  main{flex-direction:column;}
+  .sidebar{width:100%;max-height:none;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>REA Workbench</h1>
+  <div class="status">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Checking...</span>
+    <span class="badge" id="modeBadge">--</span>
+  </div>
+</header>
+<main>
+<aside class="sidebar">
+  <h2>Mode</h2>
+  <select id="mode" onchange="setMode(this.value)">
+    <option value="shizuku">Shizuku (privileged)</option>
+    <option value="static">Static only</option>
+  </select>
+  <h2>APK Path</h2>
+  <input id="apk" placeholder="/path/to/app.apk" value="">
+  <div class="tool-group">
+    <h3>Analysis</h3>
+    <button data-mode="static" onclick="run('rea',['analyze',apk()])">Analyze APK</button>
+    <button data-mode="static" onclick="run('rea',['inspect-android-package',apk()])">Inspect Package</button>
+    <button data-mode="static" onclick="run('./rea-scan',[apk()])">Security Scan</button>
+    <button data-mode="static" onclick="run('./rea-secrets',[apk()])">Secrets Scan</button>
+    <button data-mode="static" onclick="run('./rea-hardening',[apk()])">Hardening Check</button>
+    <button data-mode="static" onclick="run('./rea-native',[apk()])">Native Analysis</button>
+    <button data-mode="static" onclick="run('node',['extras/scripts/malware-deep.py',apk()])">Malware Deep Triage</button>
+  </div>
+  <div class="tool-group">
+    <h3>Pipeline</h3>
+    <button data-mode="shizuku" onclick="run('node',['extras/scripts/full-pipeline.sh',apk()])">Full Pipeline</button>
+    <button data-mode="static" onclick="run('node',['extras/scripts/batch-analyze.sh',apkDir(),outDir()])">Batch Analyze</button>
+  </div>
+  <div class="tool-group">
+    <h3>Utilities</h3>
+    <button data-mode="static" onclick="run('./rea',['doctor','--format','json'])">Doctor</button>
+    <button data-mode="static" onclick="run('./rea-extra',['help'])">Extra Commands</button>
+  </div>
+</aside>
+<section class="content">
+  <div class="card">
+    <div class="output-tabs">
+      <button class="active" onclick="switchTab('stdout')">Stdout</button>
+      <button onclick="switchTab('stderr')">Stderr</button>
+    </div>
+    <textarea id="output" readonly placeholder="Output will appear here..."></textarea>
+  </div>
+</section>
+</main>
+<script>
+function apk(){return document.getElementById('apk').value;}
+function apkDir(){const p=apk();return p.substring(0,p.lastIndexOf('/'))||'.';}
+function outDir(){return './pipeline_out';}
+let currentTab='stdout';
+let lastResult=null;
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.output-tabs button').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(lastResult) renderOutput();
+}
+function renderOutput(){
+  const out=document.getElementById('output');
+  if(!lastResult) return;
+  out.value = currentTab==='stdout' ? (lastResult.stdout||'') : (lastResult.stderr||'');
+}
+async function run(tool,args){
+  const out=document.getElementById('output');
+  out.value='Running: '+tool+' '+args.join(' ')+'...\n';
+  lastResult=null;
+  try{
+    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool,args})});
+    lastResult=await r.json();
+    renderOutput();
+  }catch(e){out.value='Error: '+e;}
+}
+async function setMode(mode){
+  try{
+    const r=await fetch('/api/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})});
+    const d=await r.json();
+    if(d.mode) mode=d.mode;
+  }catch(e){}
+  document.getElementById('mode').value=mode;
+  document.querySelectorAll('button[data-mode]').forEach(b=>{
+    b.style.display=(mode==='static' && b.dataset.mode==='shizuku')?'none':'block';
+  });
+  localStorage.setItem('rea-mode',mode);
+  updateStatus();
+}
+async function updateStatus(){
+  try{
+    const r=await fetch('/api/mode');
+    const d=await r.json();
+    document.getElementById('statusText').textContent=d.shizuku_available?'Shizuku available':'Shizuku unavailable';
+    document.getElementById('statusDot').className='dot'+(d.shizuku_available?' ok':'');
+    document.getElementById('modeBadge').textContent=d.mode;
+  }catch(e){}
+}
+async function init(){
+  const m=localStorage.getItem('rea-mode');
+  await setMode(m||'shizuku');
+  updateStatus();
+  setInterval(updateStatus,5000);
+}
+init();
+</script>
+</body>
+</html>

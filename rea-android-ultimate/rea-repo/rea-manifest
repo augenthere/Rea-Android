@@ -1,0 +1,79 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Manifest Parser — parse and display AndroidManifest.xml in readable format
+# Usage: rea-manifest <apk>
+
+set -e
+APK="$1"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-manifest-$$"
+mkdir -p "$TMP"
+
+echo "=== Manifest Parser ==="
+echo "APK: $(basename "$APK")"
+echo ""
+
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs decode-android-resources "$APK" --format json > "$TMP/res.json" 2>/dev/null
+
+python3 - "$TMP" << 'PYEOF'
+import json, sys, re
+tmp = sys.argv[1]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+manifest = nr.get('manifest','')
+
+import xml.etree.ElementTree as ET
+try:
+    root = ET.fromstring(manifest)
+    print("Package:", root.get('package'))
+    print("Version Code:", root.get('android:versionCode'))
+    print("Version Name:", root.get('android:versionName'))
+    print("")
+    
+    # Permissions
+    perms = root.findall('.//uses-permission')
+    print(f"Permissions ({len(perms)}):")
+    for p in perms:
+        print(f"  - {p.get('android:name')}")
+    print("")
+    
+    # Activities
+    acts = root.findall('.//activity')
+    print(f"Activities ({len(acts)}):")
+    for a in acts:
+        name = a.get('android:name')
+        exported = a.get('android:exported', 'false')
+        print(f"  - {name} (exported={exported})")
+    print("")
+    
+    # Services
+    svcs = root.findall('.//service')
+    print(f"Services ({len(svcs)}):")
+    for s in svcs:
+        name = s.get('android:name')
+        exported = s.get('android:exported', 'false')
+        print(f"  - {name} (exported={exported})")
+    print("")
+    
+    # Receivers
+    rcvs = root.findall('.//receiver')
+    print(f"Receivers ({len(rcvs)}):")
+    for r in rcvs:
+        name = r.get('android:name')
+        exported = r.get('android:exported', 'false')
+        print(f"  - {name} (exported={exported})")
+    print("")
+    
+    # Features
+    feats = root.findall('.//uses-feature')
+    print(f"Features ({len(feats)}):")
+    for f in feats:
+        name = f.get('android:name')
+        required = f.get('android:required', 'true')
+        print(f"  - {name} (required={required})")
+except Exception as e:
+    print(f"XML parse error: {e}")
+    print("Raw manifest:")
+    print(manifest[:2000])
+PYEOF
+
+rm -rf "$TMP"

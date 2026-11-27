@@ -1,0 +1,83 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Native Lib Bundler — extract native libs from a donor APK and inject into target
+# Usage: rea-bundle-native <donor_apk> <target_apk> [output_apk]
+
+set -e
+DONOR="$1"
+TARGET="$2"
+OUTPUT="${3:-/tmp/rea-bundled-$(date +%Y%m%d_%H%M%S).apk}"
+TMPDIR="${TMPDIR:-/tmp}"
+WORK="$TMPDIR/rea-bundle-$$"
+mkdir -p "$WORK"
+
+echo "=== Native Lib Bundler ==="
+echo "Donor: $(basename "$DONOR")"
+echo "Target: $(basename "$TARGET")"
+echo "Output: $OUTPUT"
+echo ""
+
+# 1. Extract native libs from donor
+echo "[1/4] Extracting native libs from donor..."
+mkdir -p "$WORK/donor_libs"
+cd "$WORK/donor_libs"
+unzip -o "$DONOR" "lib/*" > /dev/null 2>&1 || true
+SO_COUNT=$(find . -name "*.so" | wc -l)
+echo "  Found $SO_COUNT native libraries"
+find . -name "*.so" | head -20
+
+# 2. Create target APK copy with native libs injected
+echo ""
+echo "[2/4] Injecting native libs into target APK..."
+cd "$WORK"
+python3 - "$DONOR" "$TARGET" "$OUTPUT" "$WORK/donor_libs" << 'PYEOF'
+import zipfile, os, sys
+
+donor = sys.argv[1]
+target = sys.argv[2]
+output = sys.argv[3]
+donor_libs = sys.argv[4]
+
+# Collect all .so files from donor
+so_files = {}
+for root, dirs, files in os.walk(donor_libs):
+    for f in files:
+        if f.endswith('.so'):
+            full_path = os.path.join(root, f)
+            arcname = os.path.relpath(full_path, donor_libs)
+            so_files[arcname] = full_path
+
+print(f"  Native libs to inject: {len(so_files)}")
+
+# Build new APK: target + donor native libs
+with zipfile.ZipFile(target, 'r') as zin:
+    with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as zout:
+        # Copy all target entries
+        for item in zin.infolist():
+            zout.writestr(item, zin.read(item.filename))
+        
+        # Inject donor native libs
+        for arcname, full_path in so_files.items():
+            with open(full_path, 'rb') as f:
+                data = f.read()
+            zout.writestr(arcname, data)
+            print(f"  Injected: {arcname} ({len(data)} bytes)")
+
+print(f"\n  Output: {output}")
+PYEOF
+
+# 3. Sign
+echo ""
+echo "[3/4] Signing APK..."
+export JAVA_HOME=/data/local/tmp/androidharness/com.androidharness.app/linux/lib/jvm/java-21-openjdk
+keytool -genkey -v -keystore "$WORK/bundle.keystore" -alias bundle -keyalg RSA -keysize 2048 -validity 3650 -storepass android -keypass android -dname "CN=REA, OU=Dev, O=REA, L=NY, ST=NY, C=US" 2>/dev/null
+apksigner sign --ks "$WORK/bundle.keystore" --ks-pass pass:android --ks-key-alias bundle --key-pass pass:android --min-sdk-version 26 --out "$OUTPUT.signed" "$OUTPUT" 2>&1
+mv "$OUTPUT.signed" "$OUTPUT"
+
+# 4. Done
+echo ""
+echo "[4/4] Done!"
+echo "  Output: $OUTPUT"
+echo "  Size: $(stat -c%s "$OUTPUT") bytes"
+cp "$OUTPUT" /storage/emulated/0/Download/ 2>/dev/null || true
+
+rm -rf "$WORK"

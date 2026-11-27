@@ -1,0 +1,59 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Full APK Rebuilder — recompile with resources, sign, and install
+# Usage: rea-rebuild-full <decoded_dir> [output_apk] [--no-sign]
+# Handles: smali + resources + manifest + assets
+
+set -e
+DECODED="$1"
+OUTPUT="${2:-/tmp/rea-rebuilt-$(date +%Y%m%d_%H%M%S).apk}"
+NOSIGN="${3:-}"
+TMPDIR="${TMPDIR:-/tmp}"
+WORK="$TMPDIR/rea-rebuild-full-$$"
+mkdir -p "$WORK"
+
+echo "=== Full APK Rebuilder ==="
+echo "Decoded: $DECODED"
+echo "Output: $OUTPUT"
+echo ""
+
+echo "[1/5] Recompiling APK with resources..."
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool \
+  /data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool b -f "$DECODED" \
+  --frame-path /data/local/tmp/androidharness-scratch/rea_full_extract/port/framework \
+  -o "$WORK/rebuilt.apk" 2>&1 | tail -5
+
+if [ ! -f "$WORK/rebuilt.apk" ]; then
+    echo "ERROR: Rebuild failed!"
+    exit 1
+fi
+
+echo "[2/5] Zipaligning..."
+# Find zipalign
+ZIPALIGN=$(which zipalign 2>/dev/null || find /data/local/tmp/androidharness -name "zipalign" 2>/dev/null | head -1)
+if [ -n "$ZIPALIGN" ]; then
+    "$ZIPALIGN" -p 4 "$WORK/rebuilt.apk" "$WORK/aligned.apk" 2>&1
+    mv "$WORK/aligned.apk" "$WORK/rebuilt.apk"
+    echo "  Aligned"
+else
+    echo "  zipalign not found, skipping"
+fi
+
+echo "[3/5] Signing APK..."
+export JAVA_HOME=/data/local/tmp/androidharness/com.androidharness.app/linux/lib/jvm/java-21-openjdk
+if [ "$NOSIGN" != "--no-sign" ]; then
+    keytool -genkey -v -keystore "$WORK/rebuild.keystore" -alias rebuild -keyalg RSA -keysize 2048 -validity 3650 -storepass android -keypass android -dname "CN=REA, OU=Dev, O=REA, L=NY, ST=NY, C=US" 2>/dev/null
+    apksigner sign --ks "$WORK/rebuild.keystore" --ks-pass pass:android --ks-key-alias rebuild --key-pass pass:android --min-sdk-version 26 --out "$OUTPUT" "$WORK/rebuilt.apk" 2>&1
+    echo "  Signed"
+else
+    cp "$WORK/rebuilt.apk" "$OUTPUT"
+    echo "  Unsigned (as requested)"
+fi
+
+echo "[4/5] Copying to download folder..."
+cp "$OUTPUT" /storage/emulated/0/Download/ 2>/dev/null || true
+
+echo "[5/5] Done!"
+echo "APK: $OUTPUT"
+echo "Size: $(stat -c%s "$OUTPUT") bytes"
+
+rm -rf "$WORK"

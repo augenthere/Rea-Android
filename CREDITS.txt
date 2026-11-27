@@ -1,0 +1,216 @@
+# REA Android V6 — Credits and Third-Party Notices
+
+REA Android V6 is built on top of "Rea Original" (https://github.com/morluto/rea) and integrates
+several open-source projects and tools. This file credits all upstream projects,
+their licenses, and their role in REA Android V6. All upstream licenses are retained
+in their original form.
+
+REA's own code (v6 additions) is MIT licensed, same as REA v5.
+
+================================================================================
+## Core: REA v5 (Reverse Engineer Anything)
+================================================================================
+
+  Project:    REA — Reverse Engineer Anything
+  Author:     morluto
+  Source:     https://github.com/morluto/rea
+  License:    MIT
+  Version:    6.5.0
+  Role:       Core reverse engineering framework. 155 CLI commands, 207 MCP tools.
+              Static analysis, evidence bundles, MCP server, web dashboard.
+  Notice:     REA-authored code is MIT. Third-party material retains its own
+              copyright, license, and NOTICE requirements.
+
+  Full third-party notices: rea-android-ultimate/rea-repo/THIRD_PARTY_NOTICES.md
+  npm dependency inventory: rea-android-ultimate/rea-repo/licenses/
+
+================================================================================
+## Decompilers and Binary Analysis Engines
+================================================================================
+
+  Project:    Ghidra 11.0 DEV (native ARM64 build)
+  Author:     dsgou66 (community build), based on NSA Ghidra
+  Source:     https://github.com/dsgou66/ghidra-termux-arm64
+  License:    Apache-2.0 (Ghidra), with government-work qualifications
+  Role:       Native ARM64 decompiler. Deep decompilation of .so files to C
+              pseudocode. Runs headless via analyzeHeadless. Verified: 626
+              functions decompiled from libzip.so.
+  Notice:     Ghidra's original notice credits software developed at the NSA.
+              US-government-created portions are not subject to US copyright.
+              Standalone programs under GPL/ have GPLv3 terms.
+
+  Project:    Ghidra-Termux-ARM64 (reference)
+  Author:     aliasnull
+  Source:     https://github.com/aliasnull/Ghidra-Termux-ARM64
+  License:    Apache-2.0
+  Role:       Reference build for running Ghidra on Termux/Android ARM64.
+
+  Project:    rizin
+  License:    LGPL-3.0
+  Version:    0.9.1 (linux-arm-64)
+  Role:       Disassembler, debugger, binary analysis framework.
+              Commands: execute-rizin-command, debug-with-rizin, trace-native-values,
+              xrefs, function, annotate-native-function.
+
+  Project:    JADX (jadx-headless-mcp)
+  Author:     skylot (JADX), 1013503897 (headless-mcp wrapper)
+  Source:     https://github.com/skylot/jadx
+              https://github.com/1013503897/jadx-headless-mcp
+  License:    Apache-2.0
+  Version:    1.5.6 (JADX), 0.7.1 (headless-mcp)
+  Role:       Android DEX/Java decompiler. MCP bridge for headless operation.
+
+  Project:    Apktool
+  Author:     iBotPeaches
+  Source:     https://github.com/iBotPeaches/Apktool
+  License:    Apache-2.0
+  Version:    2.12.1
+  Role:       Android resource decoder. APK decode/rebuild.
+
+  Project:    aapt2
+  Source:     Android SDK (Google)
+  License:    Apache-2.0
+  Version:    2.20 (android-16.0.0_r4)
+  Role:       Android Asset Packaging Tool. Resource compilation, manifest parsing.
+
+================================================================================
+## Runtimes and Development Tools
+================================================================================
+
+  Project:    OpenJDK 21
+  License:    GPL v2 with Classpath Exception
+  Role:       Java runtime for REA, jadx, apktool.
+
+  Project:    OpenJDK 17
+  License:    GPL v2 with Classpath Exception
+  Version:    17.0.21
+  Role:       Java runtime for Ghidra (Ghidra 11.0 requires JDK 17).
+
+  Project:    Node.js
+  License:    MIT and component notices
+  Version:    24.22.2
+  Role:       JavaScript runtime for REA CLI and MCP server.
+
+  Project:    Python 3
+  License:    PSF and component licenses
+  Version:    3.14.8
+  Role:       Runtime for extras scripts, triage, crypto extraction, etc.
+
+  Project:    fontconfig
+  License:    MIT
+  Version:    2.18.3
+  Role:       Font configuration for Ghidra (required for headless analysis).
+
+  Project:    xmlstarlet
+  License:    MIT
+  Version:    1.7.0
+  Role:       XML parsing for manifest analysis.
+
+  Project:    curl
+  License:    MIT-like (curl license)
+  Role:       HTTP client for downloads and API calls.
+
+  Project:    git
+  License:    GPL v2
+  Version:    2.56.0
+  Role:       Version control for skill repos and community tools.
+
+  Project:    unzip
+  License:    Info-ZIP license
+  Role:       APK/archive extraction.
+
+================================================================================
+## Android Device Tools
+================================================================================
+
+  Project:    Shizuku (rish client)
+  License:    Apache-2.0
+  Role:       Privileged shell access (UID 2000) without root.
+              Provides adb-shell-level permissions for device commands.
+
+  Project:    Android Debug Bridge (adb)
+  License:    Apache-2.0
+  Role:       User-supplied Android device tool.
+
+================================================================================
+## Native Analysis Libraries
+================================================================================
+
+  Project:    capstone
+  License:    BSD-3-Clause
+  Role:       Disassembly engine (used by rizin).
+
+  Project:    protobuf
+  License:    BSD-3-Clause
+  Role:       Protocol buffer parsing (used by Ghidra and REA).
+
+  Project:    tree-sitter
+  License:    MIT
+  Role:       Incremental parsing (used by REA).
+
+  Project:    OpenSSL (libssl, libcrypto)
+  License:    Apache-2.0
+  Version:    3.x
+  Role:       TLS/SSL and cryptographic primitives.
+
+  Project:    zlib, libzip, libzstd, liblzma, libpng
+  License:    Various (zlib, BSD, etc.)
+  Role:       Compression and image processing.
+
+  Project:    libtermux-exec (libtermux-exec-ld-preload.so)
+  License:    MIT
+  Role:       Termux exec interceptor for Android.
+
+================================================================================
+## Termux Environment
+================================================================================
+
+  Project:    Termux
+  Source:     https://github.com/termux/termux-app
+  License:    GPL v3 (app), various for packages
+  Role:       Linux userspace environment on Android. REA Android V6 uses Termux-derived
+              packages for bash, python3, node, npm, git, curl, and the toolchain.
+
+  Note:       Termux packages are installed via pkg_install (AndroidHarness wrapper).
+              The full package list is available via `pkg_list`.
+
+================================================================================
+## Credits
+================================================================================
+
+  REA Android V1 through V6 were built by vihaannewsamsung-sys
+  (https://github.com/vihaannewsamsung-sys), porting the original "Rea Original"
+  desktop tool by morluto (https://github.com/morluto/rea, MIT) to Android.
+  Those versions were private releases and are not publicly available. REA
+  Android V6 is the first public release.
+  Ghidra ARM64 build by dsgou66 (https://github.com/dsgou66/ghidra-termux-arm64).
+  Ghidra by the National Security Agency (https://github.com/NationalSecurityAgency/ghidra).
+  rizin by the rizinorg team (https://github.com/rizinorg/rizin).
+  JADX by skylot (https://github.com/skylot/jadx).
+  Apktool by iBotPeaches (https://github.com/iBotPeaches/Apktool).
+
+  All upstream projects retain their own licenses. REA's MIT license grants no
+  rights to proprietary analysis tools (IDA Pro, Hex-Rays, Hopper, JEB).
+  See rea-android-ultimate/rea-repo/THIRD_PARTY_NOTICES.md for REA's complete
+  third-party notice inventory.
+
+  REA is not affiliated with or endorsed by the NSA, Google, or any OEM.
+
+================================================================================
+## License
+================================================================================
+
+  REA Android V6 additions (standalone tools, scripts, wrappers) are MIT licensed.
+  REA Android V1 through V6 were built by vihaannewsamsung-sys
+  (https://github.com/vihaannewsamsung-sys), porting the original "Rea Original"
+  desktop tool by morluto (https://github.com/morluto/rea, MIT) to Android.
+  Those versions were private releases and are not publicly available. REA
+  Android V6 is the first public release.
+  REA Android V6 is the first public release.
+  Ghidra is Apache-2.0 (NSA).
+  rizin is LGPL-3.0.
+  JADX is Apache-2.0.
+  Apktool is Apache-2.0.
+
+
+  Each tool retains its own license. See individual project licenses for details.

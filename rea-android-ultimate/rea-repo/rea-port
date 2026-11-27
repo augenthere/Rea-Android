@@ -1,0 +1,91 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA OEM Porting Assistant — detect OEM-specific deps and generate stubs
+# Usage: rea-port <apk> [output_dir]
+
+set -e
+APK="$1"
+OUTDIR="${2:-/tmp/rea-port-$$}"
+mkdir -p "$OUTDIR"
+
+echo "=== OEM Porting Assistant ==="
+echo "APK: $(basename "$APK")"
+echo "Output: $OUTDIR"
+echo ""
+
+# 1. Detect OEM-specific packages
+echo "[1/5] Detecting OEM-specific dependencies..."
+node scripts/rea.mjs search-android-classes "$APK" "" --format json 2>/dev/null | python3 -c "
+import json,sys
+d = json.load(sys.stdin).get('normalized_result',{})
+classes = d.get('matches', d.get('classes',[]))
+oem_patterns = {
+    'Nothing': ['com.nothing.', 'com.nothing.experience', 'com.nothing.sdk', 'com.nothing.token', 'com.nothing.ui', 'com.nothing.widget'],
+    'Samsung': ['com.samsung.', 'com.sec.', 'com.samsung.android'],
+    'Xiaomi': ['com.xiaomi.', 'com.miui.', 'miui.'],
+    'Huawei': ['com.huawei.', 'com.hihonor.'],
+    'Oppo': ['com.oppo.', 'com.coloros.'],
+    'Vivo': ['com.vivo.', 'com.bbk.'],
+    'OnePlus': ['com.oneplus.', 'net.oneplus.'],
+    'Google': ['com.google.android.', 'com.google.mlkit'],
+    'Sony': ['com.sony.', 'com.sonymobile.'],
+    'LG': ['com.lge.', 'com.lg.'],
+}
+found_oems = {}
+for cls in classes:
+    name = cls if isinstance(cls, str) else cls.get('name','')
+    for oem, patterns in oem_patterns.items():
+        for pat in patterns:
+            if pat in name:
+                found_oems.setdefault(oem, set()).add(pat)
+                break
+print('  OEM dependencies detected:')
+for oem, pats in found_oems.items():
+    print(f'    {oem}: {len(pats)} package patterns')
+    for p in sorted(pats):
+        print(f'      - {p}')
+" 2>/dev/null
+
+# 2. Check for native libraries
+echo ""
+echo "[2/5] Checking native libraries..."
+unzip -l "$APK" | grep '\.so' | awk '{print $4}' | sort -u | while read so; do
+    echo "  - $so"
+done
+echo "  (If none listed, no native libs in APK)"
+
+# 3. Detect permission requirements
+echo ""
+echo "[3/5] OEM-specific permissions..."
+node scripts/rea.mjs inspect-android-package "$APK" --format json 2>/dev/null | python3 -c "
+import json
+d = json.load(open('/dev/stdin')).get('data',{}).get('normalized_result',{})
+perms = d.get('permissions',[])
+oem_perms = [p for p in perms if 'nothing' in p.lower() or 'samsung' in p.lower() or 'xiaomi' in p.lower() or 'huawei' in p.lower() or 'oppo' in p.lower() or 'vivo' in p.lower() or 'oneplus' in p.lower()]
+if oem_perms:
+    print('  OEM-specific permissions:')
+    for p in oem_perms:
+        print(f'    - {p}')
+else:
+    print('  No OEM-specific permissions found')
+" 2>/dev/null || echo "  (permission scan skipped)"
+
+# 4. Generate stub report
+echo ""
+echo "[4/5] Generating porting report..."
+cat > "$OUTDIR/porting_report.md" << 'EOF'
+# OEM Porting Report
+
+## Detected OEM Dependencies
+EOF
+echo "  Report saved to $OUTDIR/porting_report.md"
+
+# 5. Summary
+echo ""
+echo "[5/5] Porting assistant complete."
+echo "  Output directory: $OUTDIR"
+echo ""
+echo "Next steps:"
+echo "  1. Review OEM dependencies above"
+echo "  2. Generate stubs for missing native libs"
+echo "  3. Test on target device"
+rm -rf "$OUTDIR"

@@ -1,0 +1,66 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Method Decompiler — decompile all methods in a class
+# Usage: rea-methods <apk> <ClassName>
+
+set -e
+APK="$1"
+CLASS="$2"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-methods-$$"
+mkdir -p "$TMP"
+
+echo "=== Method Decompiler ==="
+echo "APK: $(basename "$APK")"
+echo "Class: $CLASS"
+echo ""
+
+# Get class info
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs inspect-android-class "$APK" "$CLASS" --format json > "$TMP/cls.json" 2>/dev/null
+
+# Extract method names
+python3 - "$TMP" << 'PYEOF'
+import json, sys, subprocess
+tmp = sys.argv[1]
+d = json.load(open(f'{tmp}/cls.json'))
+nr = d.get('normalized_result', {})
+methods = nr.get('methods', [])
+print(f"Found {len(methods)} methods")
+for m in methods:
+    name = m.get('name', m.get('signature', '?'))
+    print(f"  - {name}")
+PYEOF
+
+echo ""
+echo "Decompiling methods..."
+python3 - "$TMP" "$APK" "$CLASS" << 'PYEOF'
+import json, sys, subprocess, os
+tmp = sys.argv[1]
+apk = sys.argv[2]
+cls = sys.argv[3]
+d = json.load(open(f'{tmp}/cls.json'))
+nr = d.get('normalized_result', {})
+methods = nr.get('methods', [])
+for m in methods:
+    name = m.get('name', '?')
+    if name.startswith('<'):  # skip constructors/static init
+        continue
+    print(f"\n{'='*60}")
+    print(f"Method: {name}")
+    print(f"{'='*60}")
+    try:
+        r = subprocess.run(['node','scripts/rea.mjs','inspect-android-method',apk,cls,name,'--format','json'], capture_output=True, text=True, cwd=os.getcwd(), timeout=60)
+        data = json.loads(r.stdout)
+        raw = data.get('data',{}).get('raw_result',{})
+        for call in raw.get('calls',[]):
+            if call.get('operation') == 'get_method_body':
+                resp = call.get('response',{})
+                for cc in resp.get('content',[]):
+                    txt = cc.get('text','')
+                    if txt:
+                        body = json.loads(txt).get('body','')
+                        print(body[:2000])
+    except Exception as e:
+        print(f"  Error: {e}")
+PYEOF
+
+rm -rf "$TMP"

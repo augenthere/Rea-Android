@@ -1,0 +1,27 @@
+REA ASSETS — collected from workspace
+Workspace : /storage/emulated/0/Android/data/com.androidharness.app/files/workspace
+Collected : 2026-10-22 17:56:37 IST
+Destination: /storage/emulated/0/Download/rea-assets
+
+Contents (paths relative to this folder):
+  rea-repo/                                              141 MB  REA git repo (github.com/morluto/rea), 4199 files, incl. .git history + installed node_modules/
+  tmp/rea/                                                150 KB  REA run artifacts (doctor.txt, editor_resources.json)
+
+Also inside rea-repo/ (named rea*):
+  .agents/skills/rea-changelog-update, rea-ci-tests-audit, rea-tool-design
+  bridge/cutter/rea_bridge.py, bridge/native/rea_lldb_tracer.py
+  scripts/rea.mjs, scripts/rea-android-workspace-guardian.mjs
+  docs/assets/rea-hopper-analysis.png, docs/assets/rea-showcases.png
+  website/public/assets/figures/rea-investigation-flow.svg
+
+Verified: file counts and byte totals match the source tree exactly (0 copy errors).
+
+Notes:
+- The repo copy has core.fileMode=false: shared storage (/storage/emulated/0/Download) forces
+  mode 660 and ignores chmod (files are owned by the media_rw uid), so git would otherwise
+  report 9 tracked executables as mode-changed. File CONTENT is byte-identical to the source;
+  only the exec bit cannot be represented on that mount. Source repo left untouched.
+- Copied repo verified: HEAD d14612ce5d83f218c90cfcca6bc1b0f121091291 (same as source),
+  working tree clean, git fsck --connectivity-only passes with no errors.
+- Build verified on-device: npm install (534 pkgs) → tsc compile → rolldown bundle →
+  REA CLI v6.5.0 → doctor 8/8 checks pass → real APK decode (296 strings) + jadx decompile.

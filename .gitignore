@@ -1,0 +1,45 @@
+# Large binaries and archives
+*.zip
+*.tar.gz
+*.so
+*.dex
+*.jar
+*.aar
+*.apk
+
+# Ghidra tarball
+ghidra/ghidra-arm64.tar.gz
+
+# Node modules
+node_modules/
+rea-android-ultimate/rea-repo/node_modules/
+
+# Build output
+build/
+dist/
+*.log
+
+# Scratch and temp
+scratchpad/
+*.tmp
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large toolchain (source from setup.sh, not repo)
+rea-android-ultimate/.harness/
+tools/
+ghidra/ghidra_11.0_DEV/
+
+# Environment files
+rea-env.sh
+*.env
+
+# Analysis output
+*_output/
+*_analysis/
+*_output.txt
+*.decompiled.txt
+triage_out/

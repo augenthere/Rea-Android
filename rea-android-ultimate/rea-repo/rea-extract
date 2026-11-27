@@ -1,0 +1,37 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA String Extractor — extract all strings with context from APK
+# Usage: rea-extract <apk> [output_file]
+
+set -e
+APK="$1"
+OUTFILE="${2:-/tmp/rea-strings-$(date +%Y%m%d_%H%M%S).txt}"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-extract-$$"
+mkdir -p "$TMP"
+
+echo "=== String Extractor ==="
+echo "APK: $(basename "$APK")"
+echo ""
+
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs decode-android-resources "$APK" --format json > "$TMP/res.json" 2>/dev/null
+
+python3 - "$TMP" "$OUTFILE" << 'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+outfile = sys.argv[2]
+res = json.load(open(f'{tmp}/res.json'))
+nr = res.get('normalized_result', {})
+strings = nr.get('strings', [])
+
+with open(outfile, 'w') as f:
+    f.write(f"# String extraction from {nr.get('target',{}).get('path','?')}\n")
+    f.write(f"# Total strings: {len(strings)}\n\n")
+    for s in strings:
+        name = s.get('name','')
+        value = s.get('value','')
+        f.write(f"{name}={value}\n")
+
+print(f"Extracted {len(strings)} strings to {outfile}")
+PYEOF
+
+rm -rf "$TMP"

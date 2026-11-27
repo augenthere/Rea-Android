@@ -1,0 +1,37 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA APK Size Analyzer — breakdown APK size by file type
+# Usage: rea-size <apk>
+
+set -e
+APK="$1"
+
+echo "=== APK Size Analysis ==="
+echo "APK: $(basename "$APK")"
+echo ""
+
+python3 - "$APK" << 'PYEOF'
+import zipfile, sys, os
+apk = sys.argv[1]
+z = zipfile.ZipFile(apk)
+
+# Size by extension
+by_ext = {}
+total = 0
+for info in z.infolist():
+    ext = os.path.splitext(info.filename)[1].lower() or '(no ext)'
+    by_ext[ext] = by_ext.get(ext, 0) + info.file_size
+    total += info.file_size
+
+print(f"Total uncompressed: {total:,} bytes ({total/1024/1024:.1f} MB)")
+print(f"Total entries: {len(z.infolist())}")
+print("")
+print("By file type:")
+for ext, size in sorted(by_ext.items(), key=lambda x: -x[1]):
+    pct = size * 100 / total
+    bar = '#' * int(pct / 2)
+    print(f"  {ext:12s} {size:>12,} bytes ({pct:5.1f}%) {bar}")
+print("")
+print("Top 10 largest files:")
+for info in sorted(z.infolist(), key=lambda x: -x.file_size)[:10]:
+    print(f"  {info.file_size:>12,} bytes  {info.filename}")
+PYEOF

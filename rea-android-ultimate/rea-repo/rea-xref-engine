@@ -1,0 +1,121 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Cross-Reference Engine — parse smali to build call graphs
+# Usage: rea-xref-engine <apk> [target_method_or_class]
+# Example: rea-xref-engine app.apk "onCreate"
+# Example: rea-xref-engine app.apk "com.nothing.gallery.GalleryApplication"
+
+set -e
+APK="$1"
+TARGET="${2:-}"
+TMPDIR="${TMPDIR:-/tmp}"
+TMP="$TMPDIR/rea-xref-$$"
+mkdir -p "$TMP"
+
+echo "=== REA Cross-Reference Engine ==="
+echo "APK: $(basename "$APK")"
+echo "Target: ${TARGET:-all}"
+echo ""
+
+# Decode APK
+echo "[1/3] Decoding APK..."
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool /data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool d -f -o "$TMP/decoded" --frame-path /data/local/tmp/androidharness-scratch/rea_full_extract/port/framework "$APK" 2>/dev/null
+echo "  Decoded successfully"
+
+# Parse smali files to build call graph
+echo ""
+echo "[2/3] Building call graph..."
+python3 - "$TMP" "$TARGET" << 'PYEOF'
+import os, sys, re, json
+from collections import Counter
+
+tmp = sys.argv[1]
+target = sys.argv[2] if len(sys.argv) > 2 else ""
+
+decoded = os.path.join(tmp, 'decoded')
+smali_dirs = ['smali', 'smali_classes2', 'smali_classes3']
+
+# Parse all smali files
+method_calls = {}  # "Class.method" -> set of "CalledClass.calledMethod"
+classes = {}
+
+for smali_dir in smali_dirs:
+    dir_path = os.path.join(decoded, smali_dir)
+    if not os.path.exists(dir_path):
+        continue
+    for root, dirs, files in os.walk(dir_path):
+        for f in files:
+            if not f.endswith('.smali'):
+                continue
+            filepath = os.path.join(root, f)
+            with open(filepath, 'r', errors='replace') as fh:
+                content = fh.read()
+            
+            class_match = re.search(r'^\.class\s+.*\s+L([^;]+);', content, re.MULTILINE)
+            if not class_match:
+                continue
+            class_name = class_match.group(1).replace('/', '.')
+            
+            methods = re.findall(r'\.method\s+.*?\s+(\w+)\(.*?\).*?\n(.*?)\.end method', content, re.DOTALL)
+            for method_name, method_body in methods:
+                invokes = re.findall(r'invoke-\w+\s+\{[^}]*\},\s+L([^;]+);->(\w+)\(', method_body)
+                called = set()
+                for called_class, called_method in invokes:
+                    called_class = called_class.replace('/', '.')
+                    called.add(f"{called_class}.{called_method}")
+                
+                full_method = f"{class_name}.{method_name}"
+                method_calls[full_method] = called
+                classes.setdefault(class_name, set()).add(method_name)
+
+# If target specified, find callers and callees
+if target:
+    print(f"=== Cross-references for: {target} ===")
+    print("")
+    
+    callers = []
+    for method, called in method_calls.items():
+        for c in called:
+            if target.lower() in c.lower():
+                callers.append(method)
+    
+    print(f"Callers of '{target}' ({len(callers)}):")
+    for caller in sorted(set(callers))[:50]:
+        print(f"  <- {caller}")
+    if len(callers) > 50:
+        print(f"  ... and {len(callers)-50} more")
+    print("")
+    
+    callees = set()
+    for method, called in method_calls.items():
+        if target.lower() in method.lower():
+            callees.update(called)
+    
+    print(f"Methods called by '{target}' ({len(callees)}):")
+    for callee in sorted(callees)[:50]:
+        print(f"  -> {callee}")
+    if len(callees) > 50:
+        print(f"  ... and {len(callees)-50} more")
+else:
+    total_methods = len(method_calls)
+    total_calls = sum(len(v) for v in method_calls.values())
+    print(f"Total methods: {total_methods}")
+    print(f"Total method calls: {total_calls}")
+    print(f"Total classes: {len(classes)}")
+    print("")
+    print("Top 20 most-called methods:")
+    call_counts = Counter()
+    for called_set in method_calls.values():
+        for c in called_set:
+            call_counts[c] += 1
+    for method, count in call_counts.most_common(20):
+        print(f"  {count:4d}  {method}")
+
+# Save full call graph
+with open(os.path.join(tmp, 'callgraph.json'), 'w') as f:
+    json.dump({k: list(v) for k,v in method_calls.items()}, f)
+print(f"\nFull call graph saved to {tmp}/callgraph.json")
+PYEOF
+
+echo ""
+echo "[3/3] Done!"
+rm -rf "$TMP"

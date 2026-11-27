@@ -1,0 +1,93 @@
+#!/data/local/tmp/androidharness/com.androidharness.app/linux/bin/bash
+# REA Security Scanner — scan an APK for common vulnerabilities
+# Usage: rea-scan <apk>
+
+set -e
+APK="$1"
+TMPDIR="${TMPDIR:-/tmp}"
+OUT="$TMPDIR/rea-scan-$$"
+mkdir -p "$OUT"
+
+echo "=== Security Scan: $(basename "$APK") ==="
+echo ""
+
+# 1. Exported components
+echo "[1/6] Checking exported components..."
+node scripts/rea.mjs inspect-android-package "$APK" --format json > "$OUT/pkg.json" 2>/dev/null
+python3 -c "
+import json,sys,re
+d = json.load(open('$OUT/pkg.json')).get('data',{}).get('normalized_result',{})
+manifest = d.get('manifest',{}).get('text','')
+exported = re.findall(r'android:exported=\"true\"[^>]*android:name=\"([^\"]+)\"', manifest)
+print(f'  Exported components: {len(exported)}')
+for e in exported[:20]:
+    print(f'    - {e}')
+if len(exported) > 20:
+    print(f'    ... and {len(exported)-20} more')
+"
+
+# 2. Dangerous permissions
+echo ""
+echo "[2/6] Checking dangerous permissions..."
+python3 -c "
+import json
+d = json.load(open('$OUT/pkg.json')).get('data',{}).get('normalized_result',{})
+perms = d.get('permissions',[])
+dangerous = [p for p in perms if any(k in p.lower() for k in ['location','camera','contacts','sms','storage','microphone','phone','calendar'])]
+print(f'  Dangerous permissions: {len(dangerous)}')
+for p in dangerous:
+    print(f'    - {p}')
+"
+
+# 3. Native libraries
+echo ""
+echo "[3/6] Checking native libraries..."
+python3 -c "
+import json,re
+d = json.load(open('$OUT/pkg.json')).get('data',{}).get('normalized_result',{})
+manifest = d.get('manifest',{}).get('text','')
+native = re.findall(r'<uses-native-library android:name=\"([^\"]+)\"', manifest)
+print(f'  Native libraries: {len(native)}')
+for n in native:
+    print(f'    - {n}')
+"
+
+# 4. Hardcoded secrets in strings
+echo ""
+echo "[4/6] Scanning for hardcoded secrets..."
+REA_APKTOOL_COMMAND=/data/local/tmp/androidharness/com.androidharness.app/linux/bin/apktool node scripts/rea.mjs decode-android-resources "$APK" --format json > "$OUT/res.json" 2>/dev/null
+python3 -c "
+import json,re
+d = json.load(open('$OUT/res.json'))
+nr = d.get('normalized_result', d)
+strings = nr.get('strings',[])
+secret_patterns = [r'api[_-]?key', r'secret', r'token', r'password', r'credential', r'aws_', r'firebase', r'private[_-]?key']
+found = []
+for s in strings:
+    name = s.get('name','').lower()
+    value = s.get('value','').lower()
+    for pat in secret_patterns:
+        if re.search(pat, name) or re.search(pat, value):
+            found.append((s.get('name',''), s.get('value','')[:80]))
+            break
+print(f'  Suspicious strings: {len(found)}')
+for name,val in found[:20]:
+    print(f'    - {name}: {val}')
+" 2>/dev/null || echo "  (string scan skipped)"
+
+# 5. SDK info
+echo ""
+echo "[5/6] SDK & version info..."
+python3 -c "
+import json
+d = json.load(open('$OUT/pkg.json')).get('normalized_result',{})
+print(f'  Min SDK: {d.get(\"min_sdk\",\"?\")}')
+print(f'  Target SDK: {d.get(\"target_sdk\",\"?\")}')
+print(f'  Classes: {d.get(\"class_count\",\"?\")}')
+print(f'  Resources: {d.get(\"resource_count\",\"?\")}')
+"
+
+# 6. Summary
+echo ""
+echo "[6/6] Scan complete."
+rm -rf "$OUT"
