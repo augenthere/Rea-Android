@@ -1,5 +1,7 @@
 # REA Android Ultimate V6
 
+![REA Android Banner](assets/banner.svg)
+
 > **Requires [AndroidHarness](https://github.com/Sanuu7/AndroidHarness) by Sanu to run.**
 > AndroidHarness is the native Android app that provides the Linux toolchain, Shizuku integration, and execution environment REA Android V6 needs. Install it from the Play Store or build from source: https://github.com/Sanuu7/AndroidHarness
 
