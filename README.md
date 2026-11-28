@@ -7,7 +7,7 @@
 
 ## ⬇️ Download
 
-**[Download from GitHub Releases](https://github.com/augenthere/Rea-Android-V6/releases)**
+**[Download from GitHub Releases](https://github.com/augenthere/Rea-Android/releases)**
 
 1. Download the latest release zip from the releases page
 2. Extract it to any folder on your device
