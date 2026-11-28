@@ -1714,6 +1714,43 @@ Rizin provides equivalent native decompilation capability (disassembly, function
 
 ## 21.3 Ghidra: "bad interpreter: Permission denied"
 
+---
+
+## 21.4 Ghidra: Script path typo in ghidra-decompile.sh
+
+**Symptom:** `ERROR REPORT SCRIPT ERROR: ExportAllDecompiled.java : Script not found`
+
+**Root Cause:** `scripts/ghidra-decompile.sh` has `SCRIPTS_DIR="$WS/ghidra_scripts"` but the scripts are at `$WS/ghidra/scripts/`.
+
+**Fix:**
+```bash
+sed -i 's|ghidra_scripts|ghidra/scripts|' scripts/ghidra-decompile.sh
+```
+
+---
+
+## 21.5 Ghidra: Auto-analysis crashes on Android headless (font rendering)
+
+**Symptom:** `ERROR Abort due to Headless analyzer error: Invalid script` or crash in `GccExceptionAnalyzer` during font rendering (`sun.font.FontManagerNativeLibrary`)
+
+**Root Cause:** Android's headless JVM cannot initialize `sun.font.FontManagerNativeLibrary`, which `GccExceptionAnalyzer` triggers during auto-analysis.
+
+**Fix:** Add `-noanalysis` flag to skip auto-analysis during import. The script now uses `-noanalysis` and runs analyzers manually via `ExportAllDecompiledSafe.java`.
+
+```bash
+# Already fixed in scripts/ghidra-decompile.sh:
+# -import "$BINARY" -noanalysis -postScript "ExportAllDecompiledSafe.java" "$OUTPUT"
+```
+
+If using `ghidra-decompile.sh` manually, add `-noanalysis` flag:
+```bash
+bash scripts/ghidra-decompile.sh libfoo.so output.txt --noanalysis
+```
+
+---
+
+## 21.3 Ghidra: "bad interpreter: Permission denied"
+
 **Symptom:** `/data/user/0/com.androidharness.app/files/linux/bin/bash: Permission denied`
 
 **Root Cause:** Ghidra's `launch.sh` and `analyzeHeadless` have shebangs pointing to `/data/user/0/com.androidharness.app/files/linux/bin/bash`, which doesn't exist or isn't accessible on this build.
