@@ -269,6 +269,72 @@
   </div>
 </section>
 
+<!-- Quick Start -->
+<section class="section section-alt" id="quickstart">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Quick Start</h2>
+      <p>From download to analysis in 4 steps.</p>
+    </div>
+    <div class="workflow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Download the zip</h4>
+          <p>Download <code>Rea_Android_V6.zip</code> (~1.1 GB) from the releases page.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Unzip with Python</h4>
+          <p>The zip is large when unzipped (~1.3 GB). Use Python:</p>
+          <code>python3 -c "import zipfile; zipfile.ZipFile('Rea_Android_V6.zip').extractall('.')"</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Read the README</h4>
+          <p>Open <code>README.md</code> — it has all the instructions, troubleshooting, and examples.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Run setup</h4>
+          <p>Follow the setup steps in the README to configure the toolchain.</p>
+          <code>sh setup.sh &amp;&amp; source rea-env.sh</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Give to an agent -->
+<section class="section section-alt" id="give-to-agent">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Give to an Agent</h2>
+      <p>Hand the zip to an AI agent — copy and paste this message:</p>
+    </div>
+    <div class="workflow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Copy this message</h4>
+          <code>I've sent you a file called Rea_Android_V6.zip . Please:</p>
+          <p>1. Unzip it — The file is extremely large (~1.3 GB when unzipped), too large for standard unzip. Use Python:</p>
+          <p>   python3 -c "import zipfile; with zipfile.ZipFile('Rea_Android_V6.zip') as z: z.extractall('.')"</p>
+          <p>2. Open the <code>README.md</code> file completely — it's the full manual. Don't skim. It covers installation, environment setup, all commands, Ghidra decompilation, evidence bundles, web dashboard, MCP integration, troubleshooting, file locations, architecture, and limits.</p>
+          <p>3. Follow the Installation section verbatim: <code>cd rea-android-ultimate</code>, <code>sh setup.sh</code>, <code>source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh</code>, <code>cd rea-repo && node scripts/rea.mjs doctor --format json</code></p>
+          <p>4. Then explore. The README is the documentation — read it end to end before running anything.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Comparison -->
 <section class="section section-alt" id="comparison">
   <div class="section-inner">
