@@ -17,7 +17,7 @@ JAVA_HOME="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
 TMPDIR="$SCRATCH/ghidra/tmp"
 HOME_DIR="$SCRATCH/ghidra/home"
 FONTCONFIG="$SCRATCH/ghidra/fontconfig/fonts.conf"
-SCRIPTS_DIR="$WS/ghidra_scripts"
+SCRIPTS_DIR="$WS/ghidra/scripts"
 TIMEOUT=300
 FUNCTIONS_ONLY=0
 
@@ -92,6 +92,7 @@ if timeout "$TIMEOUT" "$GHIDRA_DIR/support/launch.sh" \
     "$PROJECT_DIR" \
     "ghidra_proj" \
     -import "$BINARY" \
+    -noanalysis \
     -scriptPath "$SCRIPTS_DIR" \
     -postScript "ExportAllDecompiled.java" "$OUTPUT" \
     > "$GHIDRA_LOG" 2>&1; then

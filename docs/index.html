@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REA Android — Landing Page</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0e14; --bg-elev: #111827; --surface: #161b22; --surface2: #1c2333;
+    --border: #2a3441; --border-light: #30363d;
+    --text: #f0f6fc; --text-secondary: #c9d1d9; --muted: #8b949e;
+    --accent: #8b5cf6; --accent-light: #a78bfa; --pink: #f472b6;
+    --green: #a4c639; --red: #f04748; --purple: #a21caf; --orange: #f97316;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.6);
+    --glow: 0 0 40px rgba(139,92,246,0.15);
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden; }
+  a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
+  a:hover { color: var(--pink); }
+
+  /* Nav */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; backdrop-filter: blur(12px); background: rgba(10,14,20,0.85); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #f04748, #a21caf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav-links { display: none; }
+  .nav-cta { background: linear-gradient(90deg, #f04748, #a21caf); color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  .nav-cta:hover { transform: translateY(-1px); text-decoration: none; }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 100px 16px 60px; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 60% at 50% -10%, rgba(139,92,246,0.15), transparent), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(244,114,182,0.08), transparent), radial-gradient(ellipse 50% 30% at 20% 80%, rgba(164,198,57,0.06), transparent); }
+  .hero-content { position: relative; z-index: 1; max-width: 100%; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.3); border-radius: 100px; font-size: 12px; color: var(--accent-light); margin-bottom: 20px; }
+  .hero-badge .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 { font-size: clamp(36px, 10vw, 72px); font-weight: 900; letter-spacing: -2px; line-height: 1; margin-bottom: 16px; }
+  .hero h1 .gradient { background: linear-gradient(135deg, #f04748 0%, #a21caf 40%, #8b5cf6 70%, #a4c639 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: clamp(14px, 4vw, 18px); color: var(--muted); max-width: 100%; margin: 0 auto 32px; font-weight: 400; padding: 0 8px; }
+  .hero-sub strong { color: var(--text-secondary); font-weight: 600; }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 8px; }
+  .hero-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; transition: all 0.2s; border: none; cursor: pointer; width: 100%; max-width: 280px; justify-content: center; }
+  .hero-btn.primary { background: linear-gradient(135deg, #f04748, #a21caf); color: #fff; box-shadow: 0 4px 20px rgba(240,71,72,0.3); }
+  .hero-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(240,71,72,0.4); text-decoration: none; }
+  .hero-btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .hero-btn.secondary:hover { background: var(--surface2); transform: translateY(-2px); text-decoration: none; }
+  .hero-scroll { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 13px; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+  /* Terminal */
+  .terminal-section { padding: 0 16px 60px; max-width: 100%; margin: 0 auto; }
+  .terminal { background: #0d1117; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .terminal-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #161b22; border-bottom: 1px solid var(--border); }
+  .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .terminal-dot.red { background: #ff5f57; }
+  .terminal-dot.yellow { background: #febc2e; }
+  .terminal-dot.green { background: #28c840; }
+  .terminal-title { font-size: 12px; color: var(--muted); margin-left: 6px; font-family: monospace; }
+  .terminal-body { padding: 16px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; }
+  .terminal-body .prompt { color: var(--green); }
+  .terminal-body .cmd { color: var(--text); }
+  .terminal-body .output { color: var(--muted); }
+  .terminal-body .highlight { color: var(--pink); font-weight: 600; }
+  .terminal-body .success { color: var(--green); }
+  .terminal-body .info { color: var(--accent-light); }
+
+  /* Stats - FIXED: 2 columns on mobile */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); margin: 0 16px 40px; border-radius: 12px; overflow: hidden; }
+  .stat { background: var(--surface); padding: 16px 10px; text-align: center; }
+  .stat .num { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, var(--pink), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat .label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Section */
+  .section { padding: 60px 16px; }
+  .section-alt { background: var(--bg-elev); }
+  .section-inner { max-width: 100%; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 40px; }
+  .section-header h2 { font-size: clamp(22px, 6vw, 36px); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .section-header p { font-size: 15px; color: var(--muted); max-width: 100%; margin: 0 auto; padding: 0 8px; }
+
+  /* Feature grid */
+  .features { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .feature { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: all 0.3s; position: relative; overflow: hidden; }
+  .feature:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .feature-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); }
+  .feature h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .feature p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .feature-tag { display: inline-block; margin-top: 10px; font-size: 10px; padding: 2px 8px; border-radius: 100px; background: rgba(139,92,246,0.1); color: var(--accent-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Comparison table */
+  .comparison { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .comp-table { width: 100%; min-width: 500px; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .comp-table th { background: var(--surface); padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  .comp-table th:first-child { color: var(--muted); }
+  .comp-table th.highlight { background: rgba(139,92,246,0.1); color: var(--accent-light); }
+  .comp-table td { padding: 10px 14px; font-size: 12px; border-bottom: 1px solid var(--border); background: var(--bg-elev); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table td:first-child { color: var(--muted); }
+  .comp-table td.highlight { background: rgba(139,92,246,0.05); }
+  .comp-table .check { color: var(--green); font-weight: 700; }
+  .comp-table .cross { color: #f85149; }
+
+  /* Workflow */
+  .workflow { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .step:last-child { border-bottom: none; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f04748, #a21caf); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .step-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .step-content p { color: var(--muted); font-size: 12px; }
+  .step-content code { display: block; margin-top: 6px; padding: 6px 10px; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; color: var(--green); font-family: monospace; word-break: break-all; }
+
+  /* Requirements */
+  .reqs-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .req { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .req h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: var(--text); }
+  .req p { color: var(--muted); font-size: 12px; }
+
+  /* CTA */
+  .cta { text-align: center; padding: 60px 16px; background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(139,92,246,0.1), transparent); }
+  .cta h2 { font-size: clamp(22px, 6vw, 32px); font-weight: 800; margin-bottom: 12px; }
+  .cta p { color: var(--muted); margin-bottom: 24px; font-size: 14px; padding: 0 8px; }
+
+  /* Footer */
+  footer { padding: 32px 16px; border-top: 1px solid var(--border); }
+  .footer-inner { display: flex; flex-direction: column; gap: 16px; }
+  .footer-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .footer-links a { color: var(--muted); font-size: 13px; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { color: var(--muted); font-size: 12px; text-align: center; }
+
+  /* Responsive */
+  @media (min-width: 600px) {
+    .nav-links { display: flex; gap: 20px; }
+    .hero-btn { width: auto; }
+    .stats { grid-template-columns: repeat(5, 1fr); margin: 0 16px 60px; }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .reqs-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-scroll { display: block; }
+  }
+  @media (min-width: 900px) {
+    .features { grid-template-columns: repeat(4, 1fr); }
+    .reqs-grid { grid-template-columns: repeat(4, 1fr); }
+    .section-inner { max-width: 1200px; }
+    .reqs { max-width: 900px; }
+    .workflow { max-width: 700px; }
+    .comparison { max-width: 900px; }
+    .terminal-section { max-width: 900px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-logo">REA Android</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#comparison">Compare</a>
+    <a href="#requirements">Requirements</a>
+  </div>
+  <a href="https://github.com/augenthere/Rea-Android/releases" class="nav-cta">Download</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Public Release</div>
+    <h1>Reverse Engineer<br><span class="gradient">Anything</span><br>on Android</h1>
+    <p class="hero-sub">Full APK and native binary analysis toolkit running entirely on your phone. <strong>Ghidra, rizin, JADX, MCP server, web dashboard.</strong> No PC. No cloud. Fully offline.</p>
+    <div class="hero-btns">
+      <a href="https://github.com/augenthere/Rea-Android/releases" class="hero-btn primary">⬇ Download</a>
+      <a href="https://github.com/augenthere/Rea-Android" class="hero-btn secondary">⭐ Star on GitHub</a>
+    </div>
+  </div>
+  <div class="hero-scroll">↓ Scroll</div>
+</section>
+
+<!-- Terminal -->
+<section class="terminal-section" style="padding: 0 16px 60px;">
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="terminal-dot red"></div>
+      <div class="terminal-dot yellow"></div>
+      <div class="terminal-dot green"></div>
+      <span class="terminal-title">Terminal — REA Android</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="prompt">$ </span><span class="cmd">source rea-env.sh && bash scripts/rea6.sh analyze app.apk ./output</span></div>
+      <div class="output">  Full Analysis: app.apk</div>
+      <div class="output">  Package: com.example.app v1.0.0 (code 1)</div>
+      <div class="output">  minSdk: 21, targetSdk: 33</div>
+      <div class="output">  Classes: 4850, Resources: 2632</div>
+      <div class="output">  Native libs: libfoo.so (arm64-v8a)</div>
+      <div class="output">  Ghidra decompilation: 626 functions → libfoo_decompiled.txt</div>
+      <div class="output success">  ✅ Analysis complete → ./output/</div>
+      <div style="margin-top: 12px;"><span class="prompt">$ </span><span class="cmd">node rea-android-ultimate/workbench/server.js</span></div>
+      <div class="output info">  REA Workbench running at http://localhost:8080</div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats - FIXED: 2 columns on mobile */
+<section class="stats">
+  <div class="stat"><div class="num">200+</div><div class="label">Tools</div></div>
+  <div class="stat"><div class="num">23</div><div class="label">Standalone</div></div>
+  <div class="stat"><div class="num">43</div><div class="label">Extras</div></div>
+  <div class="stat"><div class="num">207</div><div class="label">MCP Tools</div></div>
+  <div class="stat"><div class="num">0</div><div class="label">PC Needed</div></div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>What REA Android Does</h2>
+      <p>Full-spectrum reverse engineering — APK, native binaries, security scanning, evidence bundling. All on your phone.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">📱</div>
+        <h3>APK Analysis</h3>
+        <p>JADX decompilation, manifest/permissions/resources, class/method inspection, string references, JNI bridge reconstruction.</p>
+        <span class="feature-tag">APK/DEX</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔧</div>
+        <h3>Native Decompilation</h3>
+        <p>Ghidra 11 DEV headless → C pseudocode, with rizin fallback. PE, Mach-O, ELF, firmware. All on ARM64.</p>
+        <span class="feature-tag">Native</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🛡️</div>
+        <h3>Security Scanning</h3>
+        <p>Lib detection (CVE database), entropy-based secret scanning, manifest hardening checks, malware triage with YARA rules.</p>
+        <span class="feature-tag">Security</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📊</div>
+        <h3>Evidence System</h3>
+        <p>Bundles findings into shareable HTML reports. Combine REA + Ghidra + rizin + scan results into one document.</p>
+        <span class="feature-tag">Reporting</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🌐</div>
+        <h3>Web Dashboard</h3>
+        <p>Local server at localhost:8080. Browse results visually. Run tools from the browser. No setup required.</p>
+        <span class="feature-tag">UI</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🤖</div>
+        <h3>MCP Server</h3>
+        <p>200+ tools exposed via Model Context Protocol. AI agents can orchestrate full reverse engineering workflows programmatically.</p>
+        <span class="feature-tag">AI</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔍</div>
+        <h3>Extras Scripts</h3>
+        <p>43 specialized scripts: crypto extraction, vuln scanning, call graphs, JNI bridge, symbol recovery, batch analysis, diff, localization, UI mapping.</p>
+        <span class="feature-tag">Tools</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📦</div>
+        <h3>Everything Bundled</h3>
+        <p>Complete toolchain included — Ghidra, rizin, JADX, JDK 17, aapt2, apktool. All binaries bundled in the zip. Nothing to download separately.</p>
+        <span class="feature-tag">Bundled</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison -->
+<section class="section section-alt" id="comparison">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>REA Android vs. Alternatives</h2>
+      <p>Why REA Android stands out in the mobile reverse engineering space.</p>
+    </div>
+    <div class="comparison">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th class="highlight">REA Android</th>
+            <th>Desktop Ghidra</th>
+            <th>Termux + rizin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Runs on phone</td><td class="highlight"><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>APK/DEX decompilation</td><td class="highlight"><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">✗</span></td></tr>
+          <tr><td>Native C pseudocode</td><td class="highlight"><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">Partial</span></td></tr>
+          <tr><td>Security scanning</td><td class="highlight"><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td></tr>
+          <tr><td>Web dashboard</td><td class="highlight"><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">✗</span></td></tr>
+          <tr><td>MCP/AI integration</td><td class="highlight"><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td></tr>
+          <tr><td>Fully offline</td><td class="highlight"><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Install size</td><td class="highlight">~3 GB</td><td>~1.5 GB</td><td>~50 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Workflow -->
+<section class="section" id="workflow">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>From APK to decompiled code in 4 steps. All on your phone.</p>
+    </div>
+    <div class="workflow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Source the Environment</h4>
+          <p>Load the pre-configured toolchain. Everything is already installed — just activate it.</p>
+          <code>source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Analyze Your Target</h4>
+          <p>Run the unified launcher. REA chains identification, security scanning, native analysis, and evidence generation automatically.</p>
+          <code>bash scripts/rea6.sh analyze app.apk ./output</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Browse Results</h4>
+          <p>Start the web dashboard and explore decompiled code, findings, and evidence bundles visually.</p>
+          <code>node rea-android-ultimate/workbench/server.js</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Deep Dive</h4>
+          <p>Run individual tools for specific analysis: Ghidra decompilation, crypto extraction, vuln scanning, call graphs, JNI bridge reconstruction.</p>
+          <code>bash scripts/ghidra-decompile.sh libfoo.so ./output.txt</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Requirements -->
+<section class="section section-alt" id="requirements">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Requirements</h2>
+      <p>What you need before getting started.</p>
+    </div>
+    <div class="reqs-grid">
+      <div class="req">
+        <h4>📱 Android Device</h4>
+        <p>ARM64 architecture. Tested on Android 15/16. 8 GB+ RAM recommended.</p>
+      </div>
+      <div class="req">
+        <h4>⚡ AndroidHarness</h4>
+        <p>Provides the Linux toolchain, Shizuku integration, and execution environment. By <a href="https://github.com/Sanuu7/AndroidHarness">Sanu</a>.</p>
+      </div>
+      <div class="req">
+        <h4>💾 ~3 GB Free Space</h4>
+        <p>Zip is 1.1 GB. Extracts to ~1.8 GB + 1.5 GB scratch. Delete zip after setup to save space.</p>
+      </div>
+      <div class="req">
+        <h4>🔐 Shizuku (Optional)</h4>
+        <p>For privileged device commands: package inspection, logcat, screenshots, app management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Ready to Reverse Engineer?</h2>
+  <p>Download REA Android and start analyzing APKs and native binaries on your phone today.</p>
+  <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+    <a href="https://github.com/augenthere/Rea-Android/releases" class="hero-btn primary">⬇ Download</a>
+    <a href="https://github.com/augenthere/Rea-Android" class="hero-btn secondary">View on GitHub</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <p class="footer-copy">Built on top of <a href="https://github.com/morluto/rea">REA Original</a> by morluto</p>
+      <p class="footer-copy">Requires <a href="https://github.com/Sanuu7/AndroidHarness">AndroidHarness</a> by Sanu</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/augenthere/Rea-Android">GitHub</a>
+      <a href="https://github.com/augenthere/Rea-Android/releases">Download</a>
+      <a href="https://github.com/augenthere/Rea-Android/issues">Issues</a>
+    </div>
+  </div>
+  <p style="text-align: center; margin-top: 24px; color: var(--muted); font-size: 12px;">© 2026 REA Android Ultimate. REA is not affiliated with or endorsed by the NSA, Google, or any device manufacturer.</p>
+</footer>
+
+</body>
+</html>

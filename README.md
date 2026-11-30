@@ -293,7 +293,7 @@ This is the heart of the system — a Node.js-based analysis platform with:
 | Android version | 5.0 (API 21) | 12+ (API 31+) |
 | Architecture | ARM64-v8a | ARM64-v8a |
 | Storage | 5 GB free | 10 GB+ free |
-| RAM | 2 GB | 4 GB+ |
+| RAM | 4 GB | 8 GB+ |
 | CPU | ARM64 | ARM64 octa-core+ |
 | Shizuku | Optional | Recommended |
 
@@ -1152,7 +1152,7 @@ void another_function(void) {
 | libc++_shared.so | NDK r30+ | Required by Ghidra's decompile binary |
 | libdecompile_jni.so | — | JNI posix_spawn wrapper for Android (bundled in zip) |
 | fontconfig | — | Required for headless font rendering |
-| RAM | 2 GB+ | 4 GB+ recommended |
+| RAM | 4 GB+ | 8 GB+ recommended |
 | Storage | 1.5 GB | Ghidra installation size |
 
 ## Android-Specific Notes
