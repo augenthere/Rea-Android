@@ -13,6 +13,14 @@ cmd="${1:-help}"; shift 2>/dev/null || true
 
 case "$cmd" in
     analyze)
+        # BLA detection (anti-BLA mode)
+        TARGET="${1:-}"
+        if [[ -f "$TARGET" ]]; then
+            if bash "$EXTRAS/bla-detect.sh" "$TARGET" 2>/dev/null | grep -qi "BLA_CANARY\|BLA_BUDGET\|BLA_SEAL"; then
+                echo "⚠️  BLA hardening detected — enabling anti-BLA mode"
+                export REA_ANTI_BLA=1
+            fi
+        fi
         # Full multi-engine analysis
         bash "$ROOT/full-analysis.sh" "$@"
         ;;
@@ -91,6 +99,28 @@ for c in raw.get('calls',[]):
     batch)
         bash "$ROOT/batch-analyze.sh" "$@"
         ;;
+    anti-bla)
+        # Full anti-BLA countermeasure pipeline
+        TARGET="${1:-}"
+        OUTDIR="${2:-./bla_countermeasure}"
+        mkdir -p "$OUTDIR"
+        echo "=== B-Bla Countermeasure Pipeline ==="
+        echo "Target: $TARGET"
+        echo ""
+        echo "[1/4] Detecting BLA signatures..."
+        python3 "$EXTRAS/bla-detect.sh" "$TARGET" 2>/dev/null || true
+        echo ""
+        echo "[2/4] Raising budgets..."
+        bash "$EXTRAS/bla-budget.sh" "0.9" 2>/dev/null || true
+        echo ""
+        echo "[3/4] Stripping canaries..."
+        bash "$EXTRAS/bla-decanary.sh" "$TARGET" "$OUTDIR/cleaned.txt" 2>/dev/null || true
+        echo ""
+        echo "[4/4] Neutralizing seals..."
+        bash "$EXTRAS/bla-unseal.sh" "$TARGET" 2>/dev/null || true
+        echo ""
+        echo "=== Anti-BLA complete. Results: $OUTDIR ==="
+        ;;
     help|--help|-h)
         echo "REA Android V6 — Unified launcher"
         echo ""
@@ -110,6 +140,7 @@ for c in raw.get('calls',[]):
         echo "  callgraph <decompiled.txt>     Interactive HTML call graph"
         echo "  diff <file1> <file2>           Binary/APK diff analysis"
         echo "  batch <dir> [outdir]           Batch analyze multiple targets"
+        echo "  anti-bla <file> [outdir]      Full anti-BLA countermeasure pipeline"
         echo "  report <output_dir> [--title]   Generate HTML evidence report"
         echo "  symbol-recovery <decompiled.txt>  Recover function names from stripped binaries"
         echo "  tui [analysis_dir]              Interactive terminal UI for browsing results"

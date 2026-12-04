@@ -1,0 +1,66 @@
+/**
+ * Canary stripping module.
+ *
+ * Removes BLA canaries via dead-code elimination, shadow state machine removal
+ * and honey token stripping. Operates on source text and returns cleaned output.
+ */
+
+export interface DecanaryResult {
+  cleaned: string;
+  removedCanaries: number;
+  removedShadowStates: number;
+  removedHoneyTokens: number;
+}
+
+const CANARY_LINE_PATTERNS = [
+  /.*__BLA_CANARY__.*\n?/g,
+  /.*BLA_CANARY.*\n?/g,
+];
+
+const SHADOW_STATE_PATTERNS = [
+  /shadowState\s*=\s*[^;]+;/g,
+  /__shadow_[A-Za-z0-9_]+\s*=\s*[^;]+;/g,
+];
+
+const HONEY_TOKEN_PATTERNS = [
+  /honeyToken\s*=\s*[^;]+;/g,
+  /__HONEY_[A-Za-z0-9_]+\s*=\s*[^;]+;/g,
+];
+
+export function stripCanaries(source: string): DecanaryResult {
+  if (typeof source !== "string") {
+    throw new Error("source must be a string");
+  }
+
+  let cleaned = source;
+  let removedCanaries = 0;
+  let removedShadowStates = 0;
+  let removedHoneyTokens = 0;
+
+  for (const pattern of CANARY_LINE_PATTERNS) {
+    const matches = cleaned.match(pattern);
+    removedCanaries += matches ? matches.length : 0;
+    cleaned = cleaned.replace(pattern, "");
+  }
+
+  for (const pattern of SHADOW_STATE_PATTERNS) {
+    const matches = cleaned.match(pattern);
+    removedShadowStates += matches ? matches.length : 0;
+    cleaned = cleaned.replace(pattern, "");
+  }
+
+  for (const pattern of HONEY_TOKEN_PATTERNS) {
+    const matches = cleaned.match(pattern);
+    removedHoneyTokens += matches ? matches.length : 0;
+    cleaned = cleaned.replace(pattern, "");
+  }
+
+  return {
+    cleaned,
+    removedCanaries,
+    removedShadowStates,
+    removedHoneyTokens,
+  };
+}
+
+export default stripCanaries;
