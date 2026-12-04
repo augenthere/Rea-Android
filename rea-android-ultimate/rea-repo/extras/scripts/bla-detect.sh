@@ -36,7 +36,11 @@ if [[ ! -f "$TARGET" ]]; then
 fi
 
 echo "[bla-detect] scanning: $TARGET"
-grep -nE 'BLA_CANARY|__BLA_CANARY__|sourceMappingURL|BLA[_-]?BUDGET|BLA[_-]?SEAL' "$TARGET" || true
+grep -nE 'BLA_CANARY|__BLA_CANARY__|sourceMappingURL|BLA[_-]?BUDGET|BLA[_-]?SEAL|PROTECTED_CANARY|canary_' "$TARGET" || true
+# Also scan inside the APK for bla-shield assets
+if file "$TARGET" 2>/dev/null | grep -qi "zip archive"; then
+  unzip -l "$TARGET" 2>/dev/null | grep -i "bla-shield" && echo "[bla-detect] BLA shield assets found inside APK" || true
+fi
 if [[ -n "$SIDECARS" ]]; then
   echo "[bla-detect] sidecars: $SIDECARS"
 fi

@@ -22,6 +22,7 @@ export interface BlaDetectionResult {
   honeySourceMaps: string[];
   sidecarEntanglements: string[];
   blaStrings: string[];
+  blaShieldMarkers: string[];
   reasons: string[];
 }
 
@@ -47,6 +48,18 @@ const BLA_STRING_PATTERNS = [
 ];
 
 const SIDECAR_SUSPECT_EXTENSIONS = [".map", ".sidecar", ".bla", ".seal"];
+
+const BLA_SHIELD_MARKERS = [
+  "assets/bla-shield/",
+  "bla-canary-tokens",
+  "bla-attestation-manifest",
+  "bla-shield",
+  "PROTECTED_CANARY_CREDENTIAL",
+  "TRANSPORT_ENDPOINT",
+  "TRANSPORT_QUERY_CONFLICT",
+  "tee_bridge_stub",
+  "proguard-mapping.txt",
+];
 
 function toText(content: string | Uint8Array): string {
   if (typeof content === "string") return content;
@@ -90,6 +103,7 @@ export function detectBla(input: BlaDetectionInput): BlaDetectionResult {
   const honeySourceMaps = findMarkers(text, HONEY_SOURCEMAP_MARKERS);
   const blaStrings = findBlaStrings(text);
   const sidecarEntanglements = detectSidecarEntanglements(input.sidecarFiles);
+  const blaShieldMarkers = findMarkers(text, BLA_SHIELD_MARKERS);
 
   const reasons: string[] = [];
   let score = 0;
@@ -110,6 +124,10 @@ export function detectBla(input: BlaDetectionInput): BlaDetectionResult {
     score += 0.2;
     reasons.push(`sidecar entanglement files: ${sidecarEntanglements.join(", ")}`);
   }
+  if (blaShieldMarkers.length) {
+    score += 0.5;
+    reasons.push(`BLA shield markers: ${blaShieldMarkers.join(", ")}`);
+  }
 
   const confidence = Math.min(1, score);
   return {
@@ -119,6 +137,7 @@ export function detectBla(input: BlaDetectionInput): BlaDetectionResult {
     honeySourceMaps,
     sidecarEntanglements,
     blaStrings,
+    blaShieldMarkers,
     reasons,
   };
 }
