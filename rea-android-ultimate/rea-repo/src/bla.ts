@@ -11,3 +11,17 @@ export { decryptBlaString, extractEncryptedStrings, type EncryptedString, type D
 export { stripCanaries, type DecanaryResult } from "./bla-decanary.js";
 export { unseal, detectSeals, neutralizeSealVerification, handleSidecarFiles, type SealValue, type UnsealResult } from "./bla-unseal.js";
 export { cleanEnvironment, type CleanEnvironmentOptions, type CleanEnvironmentResult } from "./bla-runtime.js";
+
+/**
+ * Fission decompiler integration.
+ */
+export { 
+  isFissionAvailable, 
+  getDecompilerOptions, 
+  promptDecompilerChoice, 
+  runFissionDecomp, 
+  type FissionConfig, 
+  type FissionResult, 
+  type DecompilerOption,
+  type DecompilerChoice,
+} from "./fission.js";

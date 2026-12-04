@@ -8,6 +8,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS="$ROOT/.."
 REA="node $WS/rea-android-ultimate/rea-repo/scripts/rea.mjs"
 EXTRAS="$WS/rea-android-ultimate/rea-repo/extras/scripts"
+FISSION="$WS/rea-android-ultimate/rea-repo/scripts/fission.sh"
 
 cmd="${1:-help}"; shift 2>/dev/null || true
 
@@ -28,6 +29,16 @@ case "$cmd" in
         # Ghidra headless decompilation
         bash "$ROOT/ghidra-decompile.sh" "$@"
         ;;
+    decompile)
+        # Decompile native binary (Ghidra or Fission)
+        TARGET="${1:-}"
+        DECOMPILER="${2:-ghidra}"  # ghidra or fission
+        if [[ "$DECOMPILER" == "fission" ]]; then
+            $REA fission-decomp "$TARGET" 2>/dev/null || true
+        else
+            bash "$ROOT/ghidra-decompile.sh" "$TARGET" 2>/dev/null || true
+        fi
+        ;;
     identify)
         # REA identify + aapt2
         $REA inspect-android-package "$@" --format json 2>/dev/null | python3 -c "
@@ -44,6 +55,45 @@ for c in raw.get('calls',[]):
         print('version:', info.get('version_name'))
         print('minSdk:', info.get('min_sdk'), 'targetSdk:', info.get('target_sdk'))
 " 2>/dev/null || aapt2 dump badging "$1" 2>/dev/null | head -5
+        ;;
+    fission-available)
+        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
+        export FISSION_HOME="/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android"
+        export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
+        "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" info /system/lib64/libc.so 2>/dev/null && echo "Fission installed" || echo "Fission not installed"
+        ;;
+    fission-info)
+        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
+        export FISSION_HOME="/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android"
+        export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
+        "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" info /system/lib64/libc.so 2>/dev/null || true
+        ;;
+    fission-decomp)
+        # Usage: rea6.sh fission-decomp <binary> [--addr <ADDR>] [--timeout <MS>]
+        TARGET="${1:-}"
+        shift
+        ARGS=("$@")
+        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
+        export FISSION_HOME="/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android"
+        export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
+        "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$TARGET" "${ARGS[@]}" 2>&1 || true
+        ;;
+    fission-decomp-all)
+        shift
+        TARGET="${1:-}"
+        shift
+        ARGS=("$@")
+        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
+        export FISSION_HOME="/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android"
+        export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
+        "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$TARGET" "${ARGS[@]}" --all 2>&1 || true
+        ;;
+    fission-choose)
+        echo "Fission vs Ghidra comparison:"
+        echo "  Ghidra: Mature, Java-based, full GUI, all architectures"
+        echo "  Fission: Native Rust, CLI-first, JSON output, MCP-native"
+        echo "Running fission-decomp on libc.so as demo..."
+        $FISSION decomp /system/lib64/libc.so --addr 0x58040 2>/dev/null | head -30 || true
         ;;
     scan)
         # Security scan
@@ -126,12 +176,17 @@ for c in raw.get('calls',[]):
         echo ""
         echo "Commands:"
         echo "  analyze <apk|binary> [outdir]  Full multi-engine analysis (REA + Ghidra + rizin)"
-        echo "  decompile-native <binary>      Ghidra headless decompilation to C"
+        echo "  decompile <binary> [ghidra|fission]  Decompile native binary (Ghidra or Fission)"
         echo "  identify <apk>                 Quick APK identification"
         echo "  scan <apk>                     Security scan (libs, secrets, manifest)"
         echo "  clean [--all|--scratch|--logs]  Cleanup temp files"
         echo "  cache <check|store|get|list|clean|stats>  Analysis cache management"
         echo "  ghidra <binary> [output]       Ghidra decompilation"
+        echo "  fission-available             Check if Fission decompiler is available"
+        echo "  fission-info                   Show decompiler options (Ghidra vs Fission)"
+        echo "  fission-decomp <binary>       Decompile using Fission"
+        echo "  fission-decomp-all <binary>   Decompile all functions using Fission"
+        echo "  fission-choose <binary>       Interactive decompiler selection (Ghidra vs Fission)"
         echo "  native-analyze <binary|apk>    Native analysis pipeline (Ghidra + rizin)"
         echo "  triage <apk|binary> [outdir]   Automated triage with prioritized findings"
         echo "  crypto <decompiled.txt>        Extract crypto/secrets from native code"
