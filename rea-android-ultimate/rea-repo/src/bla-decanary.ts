@@ -46,6 +46,12 @@ export function stripCanaries(source: string): DecanaryResult {
   let removedShadowStates = 0;
   let removedHoneyTokens = 0;
 
+  // Remove entire BLA-injected function blocks first
+  const blaFuncPattern = /===== (Java_com_enclave_|Java_com_tarpit_|.*tarpit_|.*shamir|.*quorum)[^\n]* =====\n.*?(?=\n===== |\Z)/gis;
+  const blaMatches = cleaned.match(blaFuncPattern);
+  removedCanaries += blaMatches ? blaMatches.length : 0;
+  cleaned = cleaned.replace(blaFuncPattern, "");
+
   for (const pattern of CANARY_LINE_PATTERNS) {
     const matches = cleaned.match(pattern);
     removedCanaries += matches ? matches.length : 0;

@@ -19,6 +19,7 @@ import re, sys
 src, out = sys.argv[1], sys.argv[2]
 with open(src, "r", encoding="utf-8") as f:
     text = f.read()
+count = 0
 patterns = [
     r".*__BLA_CANARY__.*\n?",
     r".*BLA_CANARY.*\n?",
@@ -26,14 +27,18 @@ patterns = [
     r"__shadow_[A-Za-z0-9_]+\s*=\s*[^;]+;",
     r"honeyToken\s*=\s*[^;]+;",
     r"__HONEY_[A-Za-z0-9_]+\s*=\s*[^;]+;",
-    r"Java_com_enclave_[A-Za-z0-9_]+_.*\n?",
-    r"Java_com_tarpit_[A-Za-z0-9_]+_.*\n?",
-    r"tarpit_[A-Za-z0-9_]+.*\n?",
-    r"shamir.*\n?",
-    r"quorum.*\n?",
-    r"halt_baddata\(\);.*\n?",
 ]
-count = 0
+
+# Remove entire BLA-injected function blocks (from ===== header to next ===== or EOF)
+import re
+# Pattern to match entire function blocks that are BLA canaries
+bla_func_pattern = re.compile(
+    r"===== (Java_com_enclave_|Java_com_tarpit_|.*tarpit_|.*shamir|.*quorum)[^\n]* =====\n.*?(?=\n===== |\Z)",
+    re.DOTALL | re.IGNORECASE
+)
+bla_matches = bla_func_pattern.findall(text)
+count += len(bla_matches)
+text = bla_func_pattern.sub("", text)
 for p in patterns:
     count += len(re.findall(p, text))
     text = re.sub(p, "", text)
