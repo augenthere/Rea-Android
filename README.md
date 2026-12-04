@@ -1708,7 +1708,10 @@ java -version
 
 Rizin provides equivalent native decompilation capability (disassembly, function analysis, pseudocode via `pd` command).
 
-**Permanent Fix Required:** Obtain a `libc++_shared.so` built with the exact NDK version that compiled Ghidra's decompile binary. Place it in `/tmp/` or set `LD_LIBRARY_PATH` to its directory before running Ghidra.
+**Fix (Bundled):** The correct `libc++_shared.so` (NDK r30, 9.1 MB) is now bundled in `tools/libc++/libc++_shared.so` and automatically copied to scratch during `setup.sh`. It's also added to `LD_LIBRARY_PATH` in `ghidra-decompile.sh`. If Ghidra still fails, manually copy it:
+```bash
+cp tools/libc++/libc++_shared.so /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/lib/
+```
 
 ---
 
@@ -2971,7 +2974,7 @@ source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/
 
 **Root Cause:** Ghidra's decompile binary needs `libc++_shared.so` which isn't on the system.
 
-**Fix:** The `ghidra-decompile.sh` script automatically falls back to rizin. If you want Ghidra specifically, download the correct `libc++_shared.so` from NDK r30 and place it in `/tmp/`.
+**Fix:** The `ghidra-decompile.sh` script automatically falls back to rizin. If you want Ghidra specifically, the correct `libc++_shared.so` (NDK r30) is now bundled in `tools/libc++/libc++_shared.so` and copied to scratch during setup. Place it in `/tmp/` if needed.
 
 ---
 
