@@ -54,7 +54,7 @@ mkdir -p "$TMPDIR" "$HOME_DIR"
 export MALLOC_ARENA_MAX="$MALLOC_ARENA_MAX"
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$SCRATCH/.harness/bin:$PATH"
-export LD_LIBRARY_PATH="/tmp:/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli:/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/ghidra/ghidra_11.0_DEV/Ghidra/Features/Decompiler/os/linux_arm_64"
+export LD_LIBRARY_PATH="/tmp:/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli:/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/ghidra/ghidra_11.0_DEV/Ghidra/Features/Decompiler/os/linux_arm_64:$SCRATCH/.harness/lib"
 export HOME="$HOME_DIR"
 export TMPDIR="$TMPDIR"
 export FONTCONFIG_FILE="$FONTCONFIG"

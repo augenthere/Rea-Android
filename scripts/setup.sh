@@ -32,6 +32,12 @@ fi
 chmod +x "$SCRATCH/.harness/bin"/* 2>/dev/null || true
 chmod +x "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin"/* 2>/dev/null || true
 find "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin" -type f -exec chmod +x {} \; 2>/dev/null || true
+# libc++_shared.so (required by Ghidra native decompiler)
+if [ -f "$WS/tools/libc++/libc++_shared.so" ] && [ ! -f "$SCRATCH/.harness/lib/libc++_shared.so" ]; then
+  echo "  Copying libc++_shared.so to scratch..."
+  cp -a "$WS/tools/libc++/libc++_shared.so" "$SCRATCH/.harness/lib/libc++_shared.so"
+fi
+
 # JDK 17 (required by Ghidra 11.0)
 if [ -d "$REA_TOOLS/lib/jvm/java-17-openjdk" ]; then
   if [ ! -d "$SCRATCH/.harness/lib/jvm/java-17-openjdk" ]; then
