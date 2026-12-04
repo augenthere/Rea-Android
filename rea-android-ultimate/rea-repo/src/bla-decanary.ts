@@ -15,6 +15,12 @@ export interface DecanaryResult {
 const CANARY_LINE_PATTERNS = [
   /.*__BLA_CANARY__.*\n?/g,
   /.*BLA_CANARY.*\n?/g,
+  /Java_com_enclave_[A-Za-z0-9_]+_.*\n?/g,
+  /Java_com_tarpit_[A-Za-z0-9_]+_.*\n?/g,
+  /tarpit_[A-Za-z0-9_]+.*\n?/g,
+  /shamir.*\n?/g,
+  /quorum.*\n?/g,
+  /halt_baddata\(\);.*\n?/g,
 ];
 
 const SHADOW_STATE_PATTERNS = [
@@ -25,6 +31,9 @@ const SHADOW_STATE_PATTERNS = [
 const HONEY_TOKEN_PATTERNS = [
   /honeyToken\s*=\s*[^;]+;/g,
   /__HONEY_[A-Za-z0-9_]+\s*=\s*[^;]+;/g,
+  /PROTECTED_CANARY_CREDENTIAL.*\n?/g,
+  /TRANSPORT_ENDPOINT.*\n?/g,
+  /TRANSPORT_QUERY_CONFLICT.*\n?/g,
 ];
 
 export function stripCanaries(source: string): DecanaryResult {

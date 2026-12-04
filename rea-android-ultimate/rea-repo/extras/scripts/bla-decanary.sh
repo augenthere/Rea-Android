@@ -26,6 +26,12 @@ patterns = [
     r"__shadow_[A-Za-z0-9_]+\s*=\s*[^;]+;",
     r"honeyToken\s*=\s*[^;]+;",
     r"__HONEY_[A-Za-z0-9_]+\s*=\s*[^;]+;",
+    r"Java_com_enclave_[A-Za-z0-9_]+_.*\n?",
+    r"Java_com_tarpit_[A-Za-z0-9_]+_.*\n?",
+    r"tarpit_[A-Za-z0-9_]+.*\n?",
+    r"shamir.*\n?",
+    r"quorum.*\n?",
+    r"halt_baddata\(\);.*\n?",
 ]
 count = 0
 for p in patterns:
