@@ -6,6 +6,7 @@
 <title>REA Android — Landing Page</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { width: 100%; max-width: 100vw; overflow-x: hidden; }
   :root {
     --bg: #0a0e14; --bg-elev: #111827; --surface: #161b22; --surface2: #1c2333;
     --border: #2a3441; --border-light: #30363d;
@@ -16,18 +17,32 @@
     --shadow-lg: 0 8px 40px rgba(0,0,0,0.6);
     --glow: 0 0 40px rgba(139,92,246,0.15);
   }
-  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden; }
+  body { position: relative; width: 100%; max-width: 100vw; color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle 380px at 12% 300px, rgba(139,92,246,0.50), transparent 70%),
+      radial-gradient(circle 340px at 88% 800px, rgba(244,114,182,0.38), transparent 70%),
+      radial-gradient(circle 360px at 45% 1300px, rgba(45,212,191,0.30), transparent 70%);
+    background-size: 120% 1600px;
+    background-position: -10% 0, -10% 0, -10% 0;
+    background-repeat: repeat-y;
+    animation: aurora-drift 34s ease-in-out infinite alternate; }
+  @keyframes aurora-drift { from { background-position: -10% 0, -10% 0, -10% 0; } to { background-position: calc(-10% + 6px) 8px, calc(-10% - 5px) 10px, calc(-10% + 4px) 6px; } }
+  @media (prefers-reduced-motion: reduce) { body { animation: none !important; } }
   a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
   a:hover { color: var(--pink); }
 
-  /* Nav */
-  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; backdrop-filter: blur(12px); background: rgba(10,14,20,0.85); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); background: rgba(10,14,20,0.7); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
   .nav-logo { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #f04748, #a21caf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .nav-links { display: none; }
-  .nav-cta { background: linear-gradient(90deg, #f04748, #a21caf); color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-  .nav-cta:hover { transform: translateY(-1px); text-decoration: none; }
+  .nav-cta { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; backdrop-filter: blur(10px) saturate(1.5); -webkit-backdrop-filter: blur(10px) saturate(1.5); background: rgba(240,71,72,0.5); border: 1px solid rgba(240,71,72,0.35); box-shadow: 0 2px 12px rgba(240,71,72,0.2), inset 0 1px 0 rgba(255,255,255,0.12); transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease; }
+  .nav-cta::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 48%, transparent 75%); pointer-events: none; }
+  .nav-cta span { position: relative; z-index: 1; }
+  .nav-cta:hover { transform: translateY(-1px); text-decoration: none; background: rgba(240,71,72,0.62); box-shadow: 0 4px 16px rgba(240,71,72,0.3), inset 0 1px 0 rgba(255,255,255,0.16); }
+  .nav-cta:active { transform: translateY(0) scale(0.97); }
+  .nav-cta:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
 
-  /* Hero */
   .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 100px 16px 60px; position: relative; overflow: hidden; }
   .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 60% at 50% -10%, rgba(139,92,246,0.15), transparent), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(244,114,182,0.08), transparent), radial-gradient(ellipse 50% 30% at 20% 80%, rgba(164,198,57,0.06), transparent); }
   .hero-content { position: relative; z-index: 1; max-width: 100%; }
@@ -39,24 +54,35 @@
   .hero-sub { font-size: clamp(14px, 4vw, 18px); color: var(--muted); max-width: 100%; margin: 0 auto 32px; font-weight: 400; padding: 0 8px; }
   .hero-sub strong { color: var(--text-secondary); font-weight: 600; }
   .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 8px; }
-  .hero-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; transition: all 0.2s; border: none; cursor: pointer; width: 100%; max-width: 280px; justify-content: center; }
-  .hero-btn.primary { background: linear-gradient(135deg, #f04748, #a21caf); color: #fff; box-shadow: 0 4px 20px rgba(240,71,72,0.3); }
-  .hero-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(240,71,72,0.4); text-decoration: none; }
-  .hero-btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-  .hero-btn.secondary:hover { background: var(--surface2); transform: translateY(-2px); text-decoration: none; }
+  .hero-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; max-width: 280px; justify-content: center; }
+  /* Liquid glass: frosted surface + SVG refraction sheen (::before) + chromatic edge (::after). Text stays on span above both layers. */
+  .glass-btn { position: relative; isolation: isolate; overflow: hidden; color: var(--text); text-decoration: none; backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8); transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s ease; }
+  .glass-btn::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 45%, transparent 70%); filter: url(#liquid-glass-filter); pointer-events: none; transition: opacity 0.25s ease; }
+  .glass-btn::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: linear-gradient(90deg, rgba(255,80,80,0.08) 0%, transparent 18%), linear-gradient(270deg, rgba(80,220,255,0.08) 0%, transparent 18%), linear-gradient(180deg, transparent 78%, rgba(255,255,255,0.10) 100%); mix-blend-mode: screen; opacity: 0.35; pointer-events: none; transition: opacity 0.25s ease; }
+  .glass-btn-primary { background: linear-gradient(180deg, rgba(240,71,72,0.42), rgba(162,28,175,0.42)); border: 1px solid rgba(240,71,72,0.45); color: #fff; box-shadow: 0 4px 20px rgba(240,71,72,0.3), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.14); }
+  .glass-btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: var(--text); box-shadow: 0 4px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(255,255,255,0.12); }
+  .glass-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(255,255,255,0.16); text-decoration: none; }
+  .glass-btn:hover::before { opacity: 1; }
+  .glass-btn:hover::after { opacity: 0.5; }
+  .glass-btn:active { transform: translateY(0) scale(0.97); transition: transform 0.1s ease; }
+  .glass-btn:active::after { opacity: 0.4; }
+  .glass-btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
+  .hero-btn span { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { .glass-btn, .glass-btn::before, .glass-btn::after, .nav-cta, .nav-cta::before { animation: none !important; transition: none !important; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-btn-primary { background: linear-gradient(180deg, rgba(240,71,72,0.75), rgba(162,28,175,0.75)); } .glass-btn-secondary { background: rgba(255,255,255,0.16); } }
   .hero-scroll { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 13px; animation: bounce 2s infinite; }
   @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
 
-  /* Terminal */
   .terminal-section { padding: 0 16px 60px; max-width: 100%; margin: 0 auto; }
-  .terminal { background: #0d1117; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); }
-  .terminal-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #161b22; border-bottom: 1px solid var(--border); }
+  .terminal { background: rgba(13,17,23,0.7); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); position: relative; }
+  .terminal::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.02) 100%); pointer-events: none; border-radius: 12px; }
+  .terminal-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(22,27,34,0.8); border-bottom: 1px solid rgba(255,255,255,0.06); }
   .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
   .terminal-dot.red { background: #ff5f57; }
   .terminal-dot.yellow { background: #febc2e; }
   .terminal-dot.green { background: #28c840; }
   .terminal-title { font-size: 12px; color: var(--muted); margin-left: 6px; font-family: monospace; }
-  .terminal-body { padding: 16px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; }
+  .terminal-body { padding: 16px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; position: relative; z-index: 1; }
   .terminal-body .prompt { color: var(--green); }
   .terminal-body .cmd { color: var(--text); }
   .terminal-body .output { color: var(--muted); }
@@ -64,72 +90,71 @@
   .terminal-body .success { color: var(--green); }
   .terminal-body .info { color: var(--accent-light); }
 
-  /* Stats - FIXED: 2 columns on mobile */
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); margin: 0 16px 40px; border-radius: 12px; overflow: hidden; }
-  .stat { background: var(--surface); padding: 16px 10px; text-align: center; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(255,255,255,0.06); margin: 0 16px 40px; border-radius: 12px; overflow: hidden; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .stat { background: rgba(22,27,34,0.8); padding: 16px 10px; text-align: center; }
   .stat .num { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, var(--pink), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .stat .label { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-  /* Section */
-  .section { padding: 60px 16px; }
-  .section-alt { background: var(--bg-elev); }
-  .section-inner { max-width: 100%; margin: 0 auto; }
+  .section { padding: 60px 16px; width: 100%; scroll-margin-top: 72px; }
+  .section-alt { background: rgba(17,24,39,0.55); }
+  .section-inner { width: 100%; max-width: 100%; margin: 0 auto; }
   .section-header { text-align: center; margin-bottom: 40px; }
   .section-header h2 { font-size: clamp(22px, 6vw, 36px); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
   .section-header p { font-size: 15px; color: var(--muted); max-width: 100%; margin: 0 auto; padding: 0 8px; }
 
-  /* Feature grid */
-  .features { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .feature { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: all 0.3s; position: relative; overflow: hidden; }
+  .features { display: grid; grid-template-columns: 1fr; gap: 16px; width: 100%; }
+  .feature { background: rgba(22,27,34,0.58); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; transition: all 0.3s; position: relative; overflow: hidden; }
+  .feature::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%, rgba(255,255,255,0.02) 100%); pointer-events: none; border-radius: 12px; }
   .feature:hover { border-color: var(--accent); transform: translateY(-2px); }
   .feature-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); }
   .feature h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
   .feature p { color: var(--muted); font-size: 13px; line-height: 1.6; }
   .feature-tag { display: inline-block; margin-top: 10px; font-size: 10px; padding: 2px 8px; border-radius: 100px; background: rgba(139,92,246,0.1); color: var(--accent-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
 
-  /* Comparison table */
-  .comparison { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .comp-table { width: 100%; min-width: 500px; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-  .comp-table th { background: var(--surface); padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  .comparison { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .comp-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); table-layout: fixed; }
+  .comp-table th { background: var(--surface); padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); overflow-wrap: break-word; }
   .comp-table th:first-child { color: var(--muted); }
   .comp-table th.highlight { background: rgba(139,92,246,0.1); color: var(--accent-light); }
-  .comp-table td { padding: 10px 14px; font-size: 12px; border-bottom: 1px solid var(--border); background: var(--bg-elev); }
+  .comp-table td { padding: 10px 14px; font-size: 12px; border-bottom: 1px solid var(--border); background: var(--bg-elev); overflow-wrap: break-word; }
   .comp-table tr:last-child td { border-bottom: none; }
   .comp-table td:first-child { color: var(--muted); }
   .comp-table td.highlight { background: rgba(139,92,246,0.05); }
   .comp-table .check { color: var(--green); font-weight: 700; }
   .comp-table .cross { color: #f85149; }
 
-  /* Workflow */
-  .workflow { display: flex; flex-direction: column; gap: 0; }
+  .workflow { display: flex; flex-direction: column; gap: 0; width: 100%; }
   .step { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--border); }
   .step:last-child { border-bottom: none; }
   .step-num { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f04748, #a21caf); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .step-content { min-width: 0; }
   .step-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
   .step-content p { color: var(--muted); font-size: 12px; }
   .step-content code { display: block; margin-top: 6px; padding: 6px 10px; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; color: var(--green); font-family: monospace; word-break: break-all; }
 
-  /* Requirements */
-  .reqs-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .req { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .reqs-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
+  .req { background: rgba(22,27,34,0.58); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+  .req::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%, rgba(255,255,255,0.02) 100%); pointer-events: none; border-radius: 10px; }
   .req h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: var(--text); }
   .req p { color: var(--muted); font-size: 12px; }
 
-  /* CTA */
-  .cta { text-align: center; padding: 60px 16px; background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(139,92,246,0.1), transparent); }
+  .cta { text-align: center; padding: 60px 16px; width: 100%; background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(139,92,246,0.1), transparent); }
   .cta h2 { font-size: clamp(22px, 6vw, 32px); font-weight: 800; margin-bottom: 12px; }
   .cta p { color: var(--muted); margin-bottom: 24px; font-size: 14px; padding: 0 8px; }
 
-  /* Footer */
-  footer { padding: 32px 16px; border-top: 1px solid var(--border); }
-  .footer-inner { display: flex; flex-direction: column; gap: 16px; }
+  footer { padding: 32px 16px 48px; border-top: 1px solid var(--border); width: 100%; }
+  .footer-inner { display: flex; flex-direction: column; gap: 16px; width: 100%; }
   .footer-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
   .footer-links a { color: var(--muted); font-size: 13px; }
   .footer-links a:hover { color: var(--text); }
   .footer-copy { color: var(--muted); font-size: 12px; text-align: center; }
 
-  /* Responsive */
+  @media (max-width: 599px) {
+    .comp-table th, .comp-table td { padding: 8px 6px; font-size: 11px; }
+    .section { padding: 48px 12px 60px; }
+  }
   @media (min-width: 600px) {
+    .comp-table { min-width: 500px; }
     .nav-links { display: flex; gap: 20px; }
     .hero-btn { width: auto; }
     .stats { grid-template-columns: repeat(5, 1fr); margin: 0 16px 60px; }
@@ -142,14 +167,27 @@
     .reqs-grid { grid-template-columns: repeat(4, 1fr); }
     .section-inner { max-width: 1200px; }
     .reqs { max-width: 900px; }
-    .workflow { max-width: 700px; }
-    .comparison { max-width: 900px; }
+    .workflow { max-width: 700px; margin-left: auto; margin-right: auto; }
+    .comparison { max-width: 900px; margin-left: auto; margin-right: auto; }
     .terminal-section { max-width: 900px; margin: 0 auto; }
   }
 </style>
 </head>
 <body>
 
+<!-- Liquid glass refraction filter (referenced by .glass-btn::before) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="liquid-glass-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="2" seed="7" result="noise">
+        <animate attributeName="baseFrequency" dur="7s" values="0.004;0.0066;0.004" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<!-- Aurora backdrop -->
 <!-- Nav -->
 <nav class="nav">
   <div class="nav-logo">REA Android</div>
@@ -158,7 +196,7 @@
     <a href="#comparison">Compare</a>
     <a href="#requirements">Requirements</a>
   </div>
-  <a href="https://github.com/augenthere/Rea-Android/releases" class="nav-cta">Download</a>
+  <a href="https://github.com/augenthere/Rea-Android/releases" class="nav-cta"><span>Download</span></a>
 </nav>
 
 <!-- Hero -->
@@ -169,8 +207,8 @@
     <h1>Reverse Engineer<br><span class="gradient">Anything</span><br>on Android</h1>
     <p class="hero-sub">Full APK and native binary analysis toolkit running entirely on your phone. <strong>Ghidra, rizin, JADX, MCP server, web dashboard.</strong> No PC. No cloud. Fully offline.</p>
     <div class="hero-btns">
-      <a href="https://github.com/augenthere/Rea-Android/releases" class="hero-btn primary">⬇ Download</a>
-      <a href="https://github.com/augenthere/Rea-Android" class="hero-btn secondary">⭐ Star on GitHub</a>
+      <a href="https://github.com/augenthere/Rea-Android/releases" class="hero-btn glass-btn glass-btn-primary"><span>⬇ Download</span></a>
+      <a href="https://github.com/augenthere/Rea-Android" class="hero-btn glass-btn glass-btn-secondary"><span>⭐ Star on GitHub</span></a>
     </div>
   </div>
   <div class="hero-scroll">↓ Scroll</div>
@@ -200,7 +238,7 @@
   </div>
 </section>
 
-<!-- Stats - FIXED: 2 columns on mobile */
+<!-- Stats -->
 <section class="stats">
   <div class="stat"><div class="num">200+</div><div class="label">Tools</div></div>
   <div class="stat"><div class="num">23</div><div class="label">Standalone</div></div>
@@ -264,72 +302,6 @@
         <h3>Everything Bundled</h3>
         <p>Complete toolchain included — Ghidra, rizin, JADX, JDK 17, aapt2, apktool. All binaries bundled in the zip. Nothing to download separately.</p>
         <span class="feature-tag">Bundled</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Quick Start -->
-<section class="section section-alt" id="quickstart">
-  <div class="section-inner">
-    <div class="section-header">
-      <h2>Quick Start</h2>
-      <p>From download to analysis in 4 steps.</p>
-    </div>
-    <div class="workflow">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-content">
-          <h4>Download the zip</h4>
-          <p>Download <code>Rea_Android_V6.zip</code> (~1.1 GB) from the releases page.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-content">
-          <h4>Unzip with Python</h4>
-          <p>The zip is large when unzipped (~1.3 GB). Use Python:</p>
-          <code>python3 -c "import zipfile; zipfile.ZipFile('Rea_Android_V6.zip').extractall('.')"</code>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-content">
-          <h4>Read the README</h4>
-          <p>Open <code>README.md</code> — it has all the instructions, troubleshooting, and examples.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-content">
-          <h4>Run setup</h4>
-          <p>Follow the setup steps in the README to configure the toolchain.</p>
-          <code>sh setup.sh &amp;&amp; source rea-env.sh</code>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Give to an agent -->
-<section class="section section-alt" id="give-to-agent">
-  <div class="section-inner">
-    <div class="section-header">
-      <h2>Give to an Agent</h2>
-      <p>Hand the zip to an AI agent — copy and paste this message:</p>
-    </div>
-    <div class="workflow">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-content">
-          <h4>Copy this message</h4>
-          <code>I've sent you a file called Rea_Android_V6.zip . Please:</p>
-          <p>1. Unzip it — The file is extremely large (~1.3 GB when unzipped), too large for standard unzip. Use Python:</p>
-          <p>   python3 -c "import zipfile; with zipfile.ZipFile('Rea_Android_V6.zip') as z: z.extractall('.')"</p>
-          <p>2. Open the <code>README.md</code> file completely — it's the full manual. Don't skim. It covers installation, environment setup, all commands, Ghidra decompilation, evidence bundles, web dashboard, MCP integration, troubleshooting, file locations, architecture, and limits.</p>
-          <p>3. Follow the Installation section verbatim: <code>cd rea-android-ultimate</code>, <code>sh setup.sh</code>, <code>source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh</code>, <code>cd rea-repo && node scripts/rea.mjs doctor --format json</code></p>
-          <p>4. Then explore. The README is the documentation — read it end to end before running anything.</p>
-        </div>
       </div>
     </div>
   </div>
@@ -411,6 +383,72 @@
   </div>
 </section>
 
+<!-- Quick Start -->
+<section class="section section-alt" id="quickstart">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Quick Start</h2>
+      <p>From download to analysis in 4 steps.</p>
+    </div>
+    <div class="workflow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Download the zip</h4>
+          <p>Download <code>Rea_Android_V6.zip</code> (~1.1 GB) from the releases page.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Unzip with Python</h4>
+          <p>The zip is large when unzipped (~1.3 GB). Use Python:</p>
+          <code>python3 -c "import zipfile; zipfile.ZipFile('Rea_Android_V6.zip').extractall('.')"</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Read the README</h4>
+          <p>Open <code>README.md</code> — it has all the instructions, troubleshooting, and examples.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Run setup</h4>
+          <p>Follow the setup steps in the README to configure the toolchain.</p>
+          <code>sh setup.sh &amp;&amp; source rea-env.sh</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Give to an agent -->
+<section class="section" id="give-to-agent">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Give to an Agent</h2>
+      <p>Hand the zip to an AI agent — copy and paste this message:</p>
+    </div>
+    <div class="workflow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Copy this message</h4>
+          <code>I've sent you a file called Rea_Android_V6.zip . Please:</code></p>
+          <p>1. Unzip it — The file is extremely large (~1.3 GB when unzipped), too large for standard unzip. Use Python:</p>
+          <p>   python3 -c "import zipfile; with zipfile.ZipFile('Rea_Android_V6.zip') as z: z.extractall('.')"</p>
+          <p>2. Open the <code>README.md</code> file completely — it's the full manual. Don't skim. It covers installation, environment setup, all commands, Ghidra decompilation, evidence bundles, web dashboard, MCP integration, troubleshooting, file locations, architecture, and limits.</p>
+          <p>3. Follow the Installation section verbatim: <code>cd rea-android-ultimate</code>, <code>sh setup.sh</code>, <code>source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh</code>, <code>cd rea-repo && node scripts/rea.mjs doctor --format json</code></p>
+          <p>4. Then explore. The README is the documentation — read it end to end before running anything.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Requirements -->
 <section class="section section-alt" id="requirements">
   <div class="section-inner">
@@ -444,8 +482,8 @@
   <h2>Ready to Reverse Engineer?</h2>
   <p>Download REA Android and start analyzing APKs and native binaries on your phone today.</p>
   <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
-    <a href="https://github.com/augenthere/Rea-Android/releases" class="hero-btn primary">⬇ Download</a>
-    <a href="https://github.com/augenthere/Rea-Android" class="hero-btn secondary">View on GitHub</a>
+    <a href="https://github.com/augenthere/Rea-Android/releases" class="hero-btn glass-btn glass-btn-primary"><span>⬇ Download</span></a>
+    <a href="https://github.com/augenthere/Rea-Android" class="hero-btn glass-btn glass-btn-secondary"><span>View on GitHub</span></a>
   </div>
 </section>
 
@@ -458,12 +496,18 @@
     </div>
     <div class="footer-links">
       <a href="https://github.com/augenthere/Rea-Android">GitHub</a>
-      <a href="https://github.com/augenthere/Rea-Android/releases">Download</a>
+      <a href="https://github.com/augenthere/Rea-Android/releases"><span>Download</span></a>
       <a href="https://github.com/augenthere/Rea-Android/issues">Issues</a>
     </div>
   </div>
   <p style="text-align: center; margin-top: 24px; color: var(--muted); font-size: 12px;">© 2026 REA Android Ultimate. REA is not affiliated with or endorsed by the NSA, Google, or any device manufacturer.</p>
 </footer>
 
+<script>
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('#liquid-glass-filter feTurbulence animate').forEach(function (el) { el.remove(); });
+  }
+</script>
+
 </body>
-</html>
+</html

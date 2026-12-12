@@ -1,0 +1,180 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Liquid Glass — adapted from dpawlikowski/liquid-glass
+   Pure CSS + SVG, no WebGL, no canvas, no runtime dependencies.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Z-index layer map (relative to .liquid-glass isolation context):
+   -2  .liquid-glass__refraction  — displaced background copy (SVG filter)
+   -1  .liquid-glass::before      — white tint fill (opacity layer)
+    2  .liquid-glass__content     — user content
+    3  .liquid-glass::after       — chromatic edge highlights (mix-blend: screen) */
+
+:root {
+  --lg-blur: 12px;
+  --lg-saturate: 180%;
+  --lg-opacity: 0.38;
+  --lg-radius: 9999px;
+  --lg-border-opacity: 0.25;
+  --lg-tint: 255 255 255;
+  --lg-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 0 1px rgba(255,255,255,0.1);
+  --lg-edge-red: 255 80 80;
+  --lg-edge-cyan: 80 220 255;
+  --lg-scene-background: #0a0e14;
+  --lg-filter: url(#liquid-glass-filter);
+  --lg-sheen-angle: 135deg;
+  --lg-pulse-amplitude: 0.18;
+  --lg-pulse-duration: 6s;
+}
+
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--lg-radius);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #f0f6fc;
+  cursor: pointer;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  /* Frosted glass surface */
+  background: rgb(var(--lg-tint) / var(--lg-opacity));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  box-shadow: var(--lg-shadow);
+  border: 1px solid rgb(var(--lg-tint) / var(--lg-border-opacity));
+}
+
+/* Refraction layer — duplicated background with SVG displacement */
+.liquid-glass__refraction {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--lg-scene-background);
+  filter: var(--lg-filter);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Tint fill layer */
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(var(--lg-sheen-angle), rgba(255,255,255,0.12) 0%, transparent 50%, rgba(255,255,255,0.04) 100%);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* Chromatic edge highlights */
+.liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(var(--lg-edge-red) / 0.15) 0%, transparent 30%),
+    linear-gradient(270deg, rgb(var(--lg-edge-cyan) / 0.15) 0%, transparent 30%);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+}
+
+/* Content layer */
+.liquid-glass__content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hover effects */
+.liquid-glass:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 1px rgba(255,255,255,0.15);
+}
+
+.liquid-glass:hover::before {
+  opacity: 1.2;
+}
+
+.liquid-glass:hover::after {
+  opacity: 0.8;
+}
+
+/* Active/press */
+.liquid-glass:active {
+  transform: translateY(0) scale(0.97);
+  transition: transform 0.1s ease;
+}
+
+/* Size variants */
+.liquid-glass--lg {
+  padding: 1rem 2rem;
+  font-size: 1rem;
+}
+
+.liquid-glass--sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+}
+
+/* Primary variant */
+.liquid-glass--primary {
+  --lg-tint: 236 72 153;
+  --lg-opacity: 0.25;
+  --lg-border-opacity: 0.3;
+}
+
+/* Outline variant */
+.liquid-glass--outline {
+  --lg-opacity: 0.08;
+  --lg-border-opacity: 0.2;
+}
+
+/* Pulse animation */
+@keyframes lg-pulse {
+  0%, 100% { --lg-opacity: 0.38; }
+  50% { --lg-opacity: 0.56; }
+}
+
+.liquid-glass--pulse {
+  animation: lg-pulse var(--lg-pulse-duration) ease-in-out infinite;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass,
+  .liquid-glass *,
+  .liquid-glass-filter-root * {
+    animation: none !important;
+  }
+}
+
+/* Fallback for no backdrop-filter support */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* Base styles */
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background: #0a0e14;
+    color: #f0f6fc;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
