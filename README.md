@@ -2,6 +2,8 @@
 
 ![REA Android Banner](assets/banner.svg)
 
+**[Visit the REA Android landing page](https://augenthere.github.io/Rea-Android/)**
+
 > **Requires [AndroidHarness](https://github.com/Sanuu7/AndroidHarness) by Sanu to run.**
 > AndroidHarness is the native Android app that provides the Linux toolchain, Shizuku integration, and execution environment REA Android V6 needs. Install it from the Play Store or build from source: https://github.com/Sanuu7/AndroidHarness
 
@@ -21,7 +23,7 @@
 > The most complete APK reverse engineering toolkit for Android devices.
 > Fully offline — no downloads required after initial setup.
 
-> **Important:** REA Android V1 through V6 were built by vihaannewsamsung-sys (https://github.com/vihaannewsamsung-sys), porting the original "Rea Original" desktop tool by morluto (https://github.com/morluto/rea) to Android. Those versions were private releases and are not publicly available. REA Android V6 is the **first public release**. If you are reading this, you are among the first external users to have access to the complete suite.
+> **Important:** REA Android V1 through V6 were built by augenthere (https://github.com/augenthere), porting the original "Rea Original" desktop tool by morluto (https://github.com/morluto/rea) to Android. Those versions were private releases and are not publicly available. REA Android V6 is the **first public release**. If you are reading this, you are among the first external users to have access to the complete suite.
 
 ---
 
