@@ -18,17 +18,29 @@
     --glow: 0 0 40px rgba(139,92,246,0.15);
   }
   body { position: relative; width: 100%; max-width: 100vw; color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden;
-    background-color: var(--bg);
+    background-color: var(--bg); }
+
+  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
     background-image:
       radial-gradient(circle 380px at 25% 300px, rgba(139,92,246,0.50), transparent 70%),
-      radial-gradient(circle 340px at 70% 800px, rgba(244,114,182,0.38), transparent 70%),
+      radial-gradient(circle 340px at 88% 800px, rgba(244,114,182,0.38), transparent 70%),
       radial-gradient(circle 420px at 45% 1300px, rgba(45,212,191,0.30), transparent 70%);
-    background-size: 100% 1600px;
-    background-position: 0% 0, 0% 0, 0% 0;
+    background-size: 120% 1600px;
+    background-position: -10% 0, -10% 0, -10% 0;
     background-repeat: repeat-y;
-    animation: aurora-drift 34s ease-in-out infinite alternate; }
-  @keyframes aurora-drift { from { background-position: 0% 0, 0% 0, 0% 0; } to { background-position: 6px 8px, -5px 10px, 4px 6px; } }
-  @media (prefers-reduced-motion: reduce) { body { animation: none !important; } }
+    animation: aurora-drift 34s ease-in-out infinite alternate;
+  }
+
+  @keyframes aurora-drift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(6px, 8px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { animation: none !important; }
+    .aurora { animation: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { body { animation: none !important; .aurora { animation: none !important; } }
   a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
   a:hover { color: var(--pink); }
 
