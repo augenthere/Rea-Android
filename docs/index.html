@@ -48,7 +48,7 @@
   .hero-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; max-width: 280px; justify-content: center; }
   /* Liquid glass: frosted surface + SVG refraction sheen (::before) + chromatic edge (::after). Text stays on span above both layers. */
   .glass-btn { position: relative; isolation: isolate; overflow: hidden; color: var(--text); text-decoration: none; backdrop-filter: blur(10px) saturate(1.5); -webkit-backdrop-filter: blur(10px) saturate(1.5); transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s ease; }
-  .glass-btn::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 45%, transparent 70%); filter: url(#liquid-glass-filter); pointer-events: none; transition: opacity 0.25s ease; }
+  .glass-btn::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 45%, transparent 70%); pointer-events: none; transition: opacity 0.25s ease; }
   .glass-btn::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: linear-gradient(90deg, rgba(255,80,80,0.08) 0%, transparent 18%), linear-gradient(270deg, rgba(80,220,255,0.08) 0%, transparent 18%), linear-gradient(180deg, transparent 78%, rgba(255,255,255,0.10) 100%); mix-blend-mode: screen; opacity: 0.35; pointer-events: none; transition: opacity 0.25s ease; }
   .glass-btn-primary { background: linear-gradient(180deg, rgba(240,71,72,0.42), rgba(162,28,175,0.42)); border: 1px solid rgba(240,71,72,0.45); color: #fff; box-shadow: 0 4px 20px rgba(240,71,72,0.3), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.14); }
   .glass-btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: var(--text); box-shadow: 0 4px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(255,255,255,0.12); }
@@ -60,9 +60,7 @@
   .glass-btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
 
   .glass-btn,
-  .nav-cta,
-  .feature,
-  .stat {
+  .nav-cta {
     will-change: transform;
   }
   .hero-btn span { position: relative; z-index: 1; }
@@ -72,7 +70,7 @@
   @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
 
   .terminal-section { padding: 0 16px 60px; max-width: 100%; margin: 0 auto; }
-  .terminal { background: rgba(13,17,23,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); position: relative; }
+  .terminal { background: rgba(13,17,23,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); position: relative; contain: layout style paint; }
   .terminal::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.02) 100%); pointer-events: none; border-radius: 12px; }
   .terminal-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(22,27,34,0.8); border-bottom: 1px solid rgba(255,255,255,0.06); }
   .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
@@ -89,7 +87,7 @@
   .terminal-body .info { color: var(--accent-light); }
 
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(22,27,34,0.85); margin: 0 16px 40px; border-radius: 12px; overflow: hidden; }
-  .stat { background: rgba(22,27,34,0.8); padding: 16px 10px; text-align: center; }
+  .stat { background: rgba(22,27,34,0.8); padding: 16px 10px; text-align: center; contain: layout style paint; }
   .stat .num { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, var(--pink), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .stat .label { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
@@ -101,7 +99,7 @@
   .section-header p { font-size: 15px; color: var(--muted); max-width: 100%; margin: 0 auto; padding: 0 8px; }
 
   .features { display: grid; grid-template-columns: 1fr; gap: 16px; width: 100%; }
-  .feature { background: rgba(22,27,34,0.85); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; transition: all 0.3s; position: relative; overflow: hidden; }
+  .feature { background: rgba(22,27,34,0.85); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; transition: border-color 0.3s, transform 0.3s; position: relative; overflow: hidden; contain: layout style paint; }
   .feature::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%, rgba(255,255,255,0.02) 100%); pointer-events: none; border-radius: 12px; }
   .feature:hover { border-color: var(--accent); transform: translateY(-2px); }
   .feature-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); }
@@ -131,7 +129,7 @@
   .step-content code { display: block; margin-top: 6px; padding: 6px 10px; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; color: var(--green); font-family: monospace; word-break: break-all; }
 
   .reqs-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
-  .req { background: rgba(22,27,34,0.85); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+  .req { background: rgba(22,27,34,0.85); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; contain: layout style paint; }
   .req::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%, rgba(255,255,255,0.02) 100%); pointer-events: none; border-radius: 10px; }
   .req h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: var(--text); }
   .req p { color: var(--muted); font-size: 12px; }
