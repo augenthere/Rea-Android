@@ -18,29 +18,8 @@
     --glow: 0 0 40px rgba(139,92,246,0.15);
   }
   body { position: relative; width: 100%; max-width: 100vw; color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden;
-    background-color: transparent; }
+    background-color: var(--bg); }
 
-  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background-color: var(--bg);
-    background-image:
-      radial-gradient(circle 380px at 25% 300px, rgba(139,92,246,0.50), transparent 70%),
-      radial-gradient(circle 340px at 88% 800px, rgba(244,114,182,0.38), transparent 70%),
-      radial-gradient(circle 420px at 45% 1300px, rgba(45,212,191,0.30), transparent 70%);
-    background-size: 120% 1600px;
-    background-position: -10% 0, -10% 0, -10% 0;
-    background-repeat: repeat-y;
-    animation: aurora-drift 34s ease-in-out infinite alternate;
-  }
-
-  @keyframes aurora-drift {
-    from { transform: translate(0, 0); }
-    to { transform: translate(6px, 8px); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    body { animation: none !important; }
-    .aurora { animation: none !important; }
-  }
-  @media (prefers-reduced-motion: reduce) { body { animation: none !important; } .aurora { animation: none !important; } }
   a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
   a:hover { color: var(--pink); }
 
@@ -157,7 +136,7 @@
   .req h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: var(--text); }
   .req p { color: var(--muted); font-size: 12px; }
 
-  .cta { text-align: center; padding: 60px 16px; width: 100%; background: transparent; }
+  .cta { text-align: center; padding: 60px 16px; width: 100%; background: var(--bg); }
   .cta h2 { font-size: clamp(22px, 6vw, 32px); font-weight: 800; margin-bottom: 12px; }
   .cta p { color: var(--muted); margin-bottom: 24px; font-size: 14px; padding: 0 8px; }
 
@@ -194,7 +173,6 @@
 </head>
 <body>
 
-<div class="aurora" aria-hidden="true"></div>
 
 <!-- Liquid glass refraction filter (referenced by .glass-btn::before) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
