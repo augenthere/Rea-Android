@@ -35,7 +35,7 @@
   .nav-cta:active { transform: translateY(0) scale(0.97); }
   .nav-cta:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
 
-  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 100px 16px 60px; position: relative; overflow: hidden; background: var(--bg); }
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 100px 16px 60px; position: relative; overflow: hidden; background: transparent; }
   .hero-bg { position: absolute; inset: 0; background: transparent; }
   .hero-content { position: relative; z-index: 1; max-width: 100%; }
   .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.3); border-radius: 100px; font-size: 12px; color: var(--accent-light); margin-bottom: 20px; }
@@ -92,8 +92,8 @@
   .stat .num { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, var(--pink), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .stat .label { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-  .section { padding: 60px 16px; width: 100%; scroll-margin-top: 72px; background: var(--bg); }
-  .section-alt { background: var(--bg); }
+  .section { padding: 60px 16px; width: 100%; scroll-margin-top: 72px; background: transparent; }
+  .section-alt { background: transparent; }
   .section-inner { width: 100%; max-width: 100%; margin: 0 auto; }
   .section-header { text-align: center; margin-bottom: 40px; }
   .section-header h2 { font-size: clamp(22px, 6vw, 36px); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
@@ -135,11 +135,11 @@
   .req h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: var(--text); }
   .req p { color: var(--muted); font-size: 12px; }
 
-  .cta { text-align: center; padding: 60px 16px; width: 100%; background: var(--bg); }
+  .cta { text-align: center; padding: 60px 16px; width: 100%; background: transparent; }
   .cta h2 { font-size: clamp(22px, 6vw, 32px); font-weight: 800; margin-bottom: 12px; }
   .cta p { color: var(--muted); margin-bottom: 24px; font-size: 14px; padding: 0 8px; }
 
-  footer { padding: 32px 16px 48px; border-top: 1px solid var(--border); width: 100%; }
+  footer { padding: 32px 16px 48px; border-top: 1px solid var(--border); width: 100%; background: transparent; }
   .footer-inner { display: flex; flex-direction: column; gap: 16px; width: 100%; }
   .footer-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
   .footer-links a { color: var(--muted); font-size: 13px; }
