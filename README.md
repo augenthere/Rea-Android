@@ -20,7 +20,7 @@
 > **Note:** The zip is ~1.1 GB. Make sure you have at least 3 GB free space before extracting.
 
 > **Reverse Engineer Anything — Android Edition**
-> The most complete APK reverse engineering toolkit for Android devices.
+> The most complete Reverse engineering toolkit for Android devices.
 > Fully offline — no downloads required after initial setup.
 
 > **Important:** REA Android V1 through V6 were built by augenthere (https://github.com/augenthere), porting the original "Rea Original" desktop tool by morluto (https://github.com/morluto/rea) to Android. Those versions were private releases and are not publicly available. REA Android V6 is the **first public release**. If you are reading this, you are among the first external users to have access to the complete suite.
